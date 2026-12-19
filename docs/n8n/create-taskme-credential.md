@@ -99,9 +99,9 @@ Paste the **Client Secret** from TaskMe (copied in Step 2)
 
 ### Scope
 ```
-read write admin
+read write
 ```
-*Adjust scopes based on your needs. Available scopes: `read`, `write`, `admin`
+*Use `read` if the workflow only reads tasks; `read write` if it also creates, changes or deletes them. No scope gives access to account settings: connected apps can't change your email or password, delete your account, or manage tokens and other apps. `admin` is still accepted and means the same as `write`.*
 
 ### Auth URI Query Parameters
 Leave empty (unless specified by TaskMe documentation)
@@ -169,8 +169,8 @@ To view or manage your OAuth clients later:
 
 ### Error: "Insufficient scope"
 **Solution**:
-- Update the Scope field in n8n to include required permissions
-- Common scopes: `read`, `write`, `admin`
+- The workflow tried to change something with a `read` scope: set the Scope field in n8n to `read write`
+- Account settings (email, password, tokens, apps) can't be used by connected apps with any scope
 - After updating, click "Connect my account" again to reauthorize
 
 ### Connection times out during authorization
@@ -205,7 +205,7 @@ To view or manage your OAuth clients later:
 
 4. **Limit scopes**
    - Only request the permissions your automation needs
-   - Don't use `admin` scope unless absolutely necessary
+   - Use `read` when the workflow only reads
 
 5. **Rotate credentials**
    - If you suspect a secret is compromised, regenerate it immediately
