@@ -18,5 +18,9 @@
   "copyright": {
     "message": "Авторське право © 2025 O.S.K Vision",
     "description": "The footer copyright"
+  },
+  "link.item.label.AI apps (MCP)": {
+    "message": "AI-застосунки (MCP)",
+    "description": "The label of footer link with label=AI apps (MCP)"
   }
 }

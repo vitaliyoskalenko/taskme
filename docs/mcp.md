@@ -1,0 +1,155 @@
+---
+sidebar_position: 0
+title: Connect AI apps (MCP)
+description: Let Claude, Cursor, VS Code and other AI apps work with your TaskMe lists, tasks and notes.
+---
+
+# Connect AI apps (MCP)
+
+TaskMe has an MCP server. With it, an AI app such as Claude, Cursor or VS Code can see and change your
+TaskMe lists, tasks, notes and comments when you ask it to. For example:
+
+- "What's due today in TaskMe?"
+- "Add 'Call the plumber' to my Home list for Friday at 9."
+- "Mark the report task as done and comment that I sent it."
+
+The server address is:
+
+```
+https://mcp.taskme.pro/mcp
+```
+
+You sign in to TaskMe and choose what the app may do. You can disconnect it at any time.
+
+## What an AI app can do
+
+| Reading | Changing |
+|---|---|
+| See your lists | Create a list, rename it or change its description |
+| See the tasks of a list, with their subtasks | Create a task or a subtask |
+| Find tasks due today, upcoming, overdue, starred, or assigned to you | Change a task's title, details, due date, reminder, priority or star |
+| Search tasks, comments and notes | Complete a task, or reopen it |
+| See the comments of a task | Move a task to another list |
+| See your notes | Delete a task |
+| | Comment on a task |
+| | Create, change or delete a note |
+
+An app can never change your email or password, delete your account, delete a list, change who a
+list is shared with, or connect other apps.
+
+## Claude
+
+This works on claude.ai, in Claude Desktop and in the Claude mobile apps.
+
+1. In Claude, open **Settings → Connectors** and choose **Add custom connector**.
+2. Enter the name `TaskMe` and the URL `https://mcp.taskme.pro/mcp`, then choose **Add**.
+3. Choose **Connect**. TaskMe opens. Sign in if it asks you to.
+4. TaskMe shows what Claude asks for. To let it only read, check **Only let it see, not change**.
+5. Choose **Allow**. You return to Claude, and TaskMe appears among your connectors.
+
+In a chat, make sure TaskMe is turned on in the tools menu. Claude asks before it uses a tool that
+changes or deletes something, unless you allowed that tool always.
+
+On a Team or Enterprise plan, an owner of the organization may need to add the connector first.
+
+## Claude Code
+
+```sh
+claude mcp add --transport http taskme https://mcp.taskme.pro/mcp
+```
+
+Then type `/mcp` in Claude Code, choose **taskme** and sign in to TaskMe in the browser that opens.
+
+## Cursor
+
+Add the server to `~/.cursor/mcp.json`, or to `.cursor/mcp.json` in a project:
+
+```json
+{
+  "mcpServers": {
+    "taskme": {
+      "url": "https://mcp.taskme.pro/mcp"
+    }
+  }
+}
+```
+
+Cursor shows **Needs login** next to TaskMe in **Settings → MCP**. Choose it and sign in to TaskMe.
+
+## VS Code
+
+Add the server to `.vscode/mcp.json` in your project, or with **MCP: Add Server** in the command palette:
+
+```json
+{
+  "servers": {
+    "taskme": {
+      "type": "http",
+      "url": "https://mcp.taskme.pro/mcp"
+    }
+  }
+}
+```
+
+VS Code asks you to sign in to TaskMe the first time Copilot uses it.
+
+## Other apps
+
+Any app that supports remote MCP servers over streamable HTTP with OAuth sign-in can connect with the
+same URL. It finds the TaskMe sign-in by itself.
+
+### With an API token
+
+Use an API token for an app that can't sign in, but lets you add a header:
+
+1. In TaskMe, open the main menu, then **Developer settings (API) → API tokens**, and create a token.
+   Choose **Read only** if the app should not change anything.
+2. Give the app this header:
+
+```
+Authorization: Bearer YOUR_API_TOKEN
+```
+
+For example, in Claude Code:
+
+```sh
+claude mcp add --transport http taskme https://mcp.taskme.pro/mcp --header "Authorization: Bearer YOUR_API_TOKEN"
+```
+
+Keep the token secret: anyone who has it can use your TaskMe account as the token allows.
+
+## Disconnect an app
+
+In TaskMe, open the main menu, then **Developer settings (API) → Connected apps**, and choose
+**Disconnect** next to the app. It loses access at once. You can connect it again later.
+
+For an API token, delete the token in **Developer settings (API) → API tokens**.
+
+## Good to know
+
+- **Dates and times** are kept in UTC. "Due today" means today's date in UTC, which may differ from
+  yours near midnight.
+- **Lists that need approval:** a task the app completes waits for an admin of the list to approve it,
+  as when you complete it yourself.
+- **Shared lists:** the app can do what you can do in the list, no more. Members see its changes as
+  yours, and they are told about its comments.
+- **Deleting is final.** Check before you let an app delete tasks or notes.
+- **Privacy:** the MCP server keeps none of your data. What the app reads goes to the AI app you
+  connected, under that app's privacy terms.
+
+## For developers
+
+- **Transport:** streamable HTTP at `https://mcp.taskme.pro/mcp`, stateless, JSON responses.
+- **Authorization:** OAuth 2.1 with PKCE (S256), as in the MCP authorization specification.
+  - Protected resource metadata (RFC 9728): `https://mcp.taskme.pro/.well-known/oauth-protected-resource/mcp`
+  - Authorization server metadata (RFC 8414): `https://taskme.pro/.well-known/oauth-authorization-server`
+  - Dynamic client registration (RFC 7591): `POST https://taskme.pro/oauth/register`. Apps without a
+    secret register with `"token_endpoint_auth_method": "none"` and must use PKCE. Redirect URIs must be
+    https, http on `localhost`, `127.0.0.1` or `[::1]` (any port), or, for apps without a secret, the
+    app's own scheme.
+  - Scopes: `read`, and `write`, which includes reading. Without a scope, the app asks for both.
+  - The `resource` parameter (RFC 8707) is accepted for `https://mcp.taskme.pro/mcp`.
+  - Access tokens last 30 minutes. Refresh tokens are used once each.
+- **API tokens** from **Developer settings (API)** work as bearer tokens too.
+- The server calls the [TaskMe API](/docs/category/taskme-api) with the caller's token, so the same
+  rules apply as to the API.

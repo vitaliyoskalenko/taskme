@@ -108,6 +108,10 @@ const config: Config = {
           title: 'Docs',
           items: [
             {
+              label: 'AI apps (MCP)',
+              to: '/docs/mcp',
+            },
+            {
               label: 'n8n Integration',
               to: '/docs/category/n8n',
             },
