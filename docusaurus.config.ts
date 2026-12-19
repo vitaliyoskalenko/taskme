@@ -13,7 +13,7 @@ const config: Config = {
   
   themes: ['docusaurus-theme-openapi-docs'],
 
-  url: 'https://docs-taskme.netlify.app',
+  url: 'https://docs.taskme.pro',
   baseUrl: '/',
   
   organizationName: 'vitaliyoskalenko',
