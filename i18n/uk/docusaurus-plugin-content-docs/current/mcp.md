@@ -1,12 +1,12 @@
 ---
 sidebar_position: 0
 title: Підключення AI-застосунків (MCP)
-description: Дозвольте Claude, Cursor, VS Code та іншим AI-застосункам працювати з вашими списками, завданнями й нотатками в TaskMe.
+description: Дозвольте Claude, Claude Code, Codex, ChatGPT, Cursor, VS Code та іншим AI-застосункам працювати з вашими списками, завданнями й нотатками в TaskMe.
 ---
 
 # Підключення AI-застосунків (MCP)
 
-TaskMe має MCP-сервер. Через нього AI-застосунок, як-от Claude, Cursor чи VS Code, може переглядати
+TaskMe має MCP-сервер. Через нього AI-застосунок, як-от Claude, Claude Code, Codex, ChatGPT, Cursor чи VS Code, може переглядати
 й змінювати ваші списки, завдання, нотатки та коментарі в TaskMe, коли ви його про це просите. Наприклад:
 
 - «Що в мене на сьогодні в TaskMe?»
@@ -20,6 +20,23 @@ https://mcp.taskme.pro/mcp
 ```
 
 Ви входите в TaskMe і самі вирішуєте, що застосунку можна робити. Відключити його можна будь-коли.
+
+## Виберіть свій застосунок {#pick-your-app}
+
+| Застосунок | Як підключити |
+|---|---|
+| [Claude](#claude) (claude.ai, комп'ютер, телефон) | Settings → Connectors → Add custom connector |
+| [Claude Code](#claude-code) | `claude mcp add --transport http taskme https://mcp.taskme.pro/mcp` |
+| [Codex](#codex) (CLI, розширення для IDE, застосунок) | `codex mcp add taskme --url https://mcp.taskme.pro/mcp` |
+| [ChatGPT](#chatgpt) | Settings → Apps & Connectors → Create |
+| [Cursor](#cursor) | `mcp.json` з `"url"` |
+| [VS Code](#vs-code) (Copilot) | `.vscode/mcp.json` з `"type": "http"` |
+| [Windsurf](#windsurf) | `mcp_config.json` з `"serverUrl"` |
+| [Gemini CLI](#gemini-cli) | `gemini mcp add --transport http taskme https://mcp.taskme.pro/mcp` |
+| [Будь-який інший](#other-apps) | Адреса вище або [API-токен](#with-an-api-token) |
+
+Більшість застосунків входять у TaskMe самі: створювати OAuth-клієнт чи токен не треба.
+Після підключення застосунок з'явиться в TaskMe у **Налаштування розробника (API) → Підключені застосунки**.
 
 ## Що може AI-застосунок
 
@@ -60,6 +77,39 @@ claude mcp add --transport http taskme https://mcp.taskme.pro/mcp
 
 Потім введіть `/mcp` у Claude Code, виберіть **taskme** і увійдіть у TaskMe у браузері, що відкриється.
 
+Додайте `--scope user`, щоб TaskMe був у всіх проєктах, а не лише в поточному.
+
+## Codex
+
+Codex CLI, розширення Codex для IDE і застосунок Codex мають спільні налаштування, тож TaskMe
+додається один раз:
+
+```sh
+codex mcp add taskme --url https://mcp.taskme.pro/mcp
+codex mcp login taskme
+```
+
+Друга команда відкриє TaskMe у браузері. Увійдіть і виберіть **Allow**. Після цього `codex mcp list`
+покаже TaskMe, а в Codex можна ввести `/mcp`, щоб побачити його інструменти.
+
+Можна й самостійно записати це в `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.taskme]
+url = "https://mcp.taskme.pro/mcp"
+```
+
+## ChatGPT
+
+Власні MCP-застосунки доступні не в усіх тарифах і робочих просторах, а назви меню час від часу змінюються.
+
+1. У ChatGPT відкрийте **Settings → Apps & Connectors → Advanced settings** і ввімкніть **Developer mode**.
+2. Виберіть **Create**. Введіть назву `TaskMe`, URL `https://mcp.taskme.pro/mcp` і виберіть
+   **OAuth** для автентифікації.
+3. Увійдіть у TaskMe, коли він відкриється, і виберіть **Allow**.
+
+У чаті виберіть TaskMe в меню інструментів (**+ → More → Developer mode**).
+
 ## Cursor
 
 Додайте сервер у `~/.cursor/mcp.json` або в `.cursor/mcp.json` у проєкті:
@@ -93,12 +143,49 @@ claude mcp add --transport http taskme https://mcp.taskme.pro/mcp
 
 VS Code попросить увійти в TaskMe, коли Copilot уперше ним скористається.
 
-## Інші застосунки
+## Windsurf
+
+Відкрийте **Windsurf Settings → Cascade → MCP servers → View raw config** (файл
+`~/.codeium/windsurf/mcp_config.json`) і додайте:
+
+```json
+{
+  "mcpServers": {
+    "taskme": {
+      "serverUrl": "https://mcp.taskme.pro/mcp"
+    }
+  }
+}
+```
+
+Виберіть **Refresh**. Коли Windsurf уперше скористається TaskMe, він відкриє вхід у TaskMe.
+
+## Gemini CLI
+
+```sh
+gemini mcp add --transport http taskme https://mcp.taskme.pro/mcp
+```
+
+Потім запустіть `gemini`, введіть `/mcp auth taskme` і увійдіть у TaskMe у браузері.
+
+Або додайте сервер у `~/.gemini/settings.json`:
+
+```json
+{
+  "mcpServers": {
+    "taskme": {
+      "httpUrl": "https://mcp.taskme.pro/mcp"
+    }
+  }
+}
+```
+
+## Інші застосунки {#other-apps}
 
 Будь-який застосунок, що підтримує віддалені MCP-сервери через streamable HTTP із входом через OAuth,
 може підключитися за тією самою адресою. Вхід у TaskMe він знайде сам.
 
-### З API-токеном
+### З API-токеном {#with-an-api-token}
 
 API-токен знадобиться застосунку, який не вміє входити, але дозволяє додати заголовок:
 
@@ -116,16 +203,35 @@ Authorization: Bearer ВАШ_API_ТОКЕН
 claude mcp add --transport http taskme https://mcp.taskme.pro/mcp --header "Authorization: Bearer ВАШ_API_ТОКЕН"
 ```
 
+У Codex тримайте токен у змінній середовища:
+
+```sh
+export TASKME_TOKEN=ВАШ_API_ТОКЕН
+codex mcp add taskme --url https://mcp.taskme.pro/mcp --bearer-token-env-var TASKME_TOKEN
+```
+
 Тримайте токен у таємниці: будь-хто, у кого він є, може користуватися вашим TaskMe в межах, які дозволяє токен.
 
-## Як відключити застосунок
+## Як відключити застосунок {#disconnect-an-app}
 
 У TaskMe відкрийте головне меню, потім **Налаштування розробника (API) → Підключені застосунки**, і
 виберіть **Відключити** біля застосунку. Він одразу втратить доступ. Пізніше його можна підключити знову.
 
 Для API-токена видаліть токен у **Налаштування розробника (API) → API-токени**.
 
-## Варто знати
+## Якщо не працює {#if-it-doesnt-work}
+
+- **Застосунок пише, що не може підключитися:** перевірте, що адреса точно `https://mcp.taskme.pro/mcp`,
+  з `/mcp` у кінці й без `/sse`.
+- **Сторінка входу не відкривається:** запустіть вхід ще раз (`/mcp` у Claude Code, `codex mcp login taskme`
+  у Codex, `/mcp auth taskme` у Gemini CLI). На сервері без браузера скористайтеся
+  [API-токеном](#with-an-api-token).
+- **Застосунок читає, але нічого не змінює:** ви дозволили лише читання. Відключіть його в
+  **Підключених застосунках** і підключіть знову без **Only let it see, not change**.
+- **Через якийсь час перестав працювати:** його відключили в TaskMe або видалили його токен.
+  Увійдіть знову із застосунку.
+
+## Варто знати {#good-to-know}
 
 - **Дати й час** зберігаються в UTC. «На сьогодні» означає сьогоднішню дату за UTC, яка біля півночі
   може відрізнятися від вашої.
