@@ -7,9 +7,11 @@ description: Let Claude, Claude Code, Codex, ChatGPT, Cursor, VS Code and other 
 # Connect AI apps (MCP)
 
 TaskMe has an MCP server. With it, an AI app such as Claude, Claude Code, Codex, ChatGPT, Cursor or
-VS Code can see and change your TaskMe lists, tasks, notes and comments when you ask it to. For example:
+VS Code can see and change your TaskMe lists, tasks, notes, comments, categories, tags and templates when you
+ask it to. For example:
 
 - "What's due today in TaskMe?"
+- "Which movies did I watch last?"
 - "Add 'Call the plumber' to my Home list for Friday at 9."
 - "Mark the report task as done and comment that I sent it."
 
@@ -42,17 +44,20 @@ After you connect, the app appears in TaskMe under **Developer settings (API) â†
 
 | Reading | Changing |
 |---|---|
-| See your lists | Create a list, rename it or change its description |
-| See the tasks of a list, with their subtasks | Create a task or a subtask |
-| Find tasks due today, upcoming, overdue, starred, or assigned to you | Change a task's title, details, due date, reminder, priority or star |
+| See your lists and who they are shared with | Create a list, also from a template; rename it, change its description, or delete one of your own |
+| See the tasks of a list, with their subtasks, when each was created, and when and by whom it was completed | Create a task or a subtask |
+| Find tasks due today, upcoming, overdue, starred, or assigned to you | Change a task's title, details, due date, reminder, priority, star or tags |
 | Search tasks, comments and notes | Complete a task, or reopen it |
 | See the comments of a task | Move a task to another list |
 | See your notes | Delete a task |
-| | Comment on a task |
-| | Create, change or delete a note |
+| See your categories, tags and templates | Comment on a task |
+| | Create, change or delete a note, and set its category and tags |
+| | Create, rename, move or delete categories, and put a list into one |
+| | Create, rename, recolor or delete your tags |
+| | Create a template, rename it or delete one of your own |
 
-An app can never change your email or password, delete your account, delete a list, change who a
-list is shared with, or connect other apps.
+An app can never change your email or password, delete your account, delete a list it doesn't own,
+change who a list is shared with, or connect other apps.
 
 ## Claude
 
