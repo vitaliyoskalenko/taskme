@@ -1,0 +1,71 @@
+---
+id: decline-an-invitation
+title: "Decline an invitation"
+description: "Only for the person whose email was invited."
+sidebar_label: "Decline an invitation"
+hide_title: true
+hide_table_of_contents: true
+api: eJylVn9v2zYQ/SoE/1lrOI6TFUVrDAOypAMyIEtQu+i2toBo6WxxoUiVpJJ4hr/73pHyj6ZLgaFBAFvy8e7du3d3XMuolkFOPsjxa3FFzZx8EMpWQts7HVXUzgb5aSgrCqXXLT/Liby2ZiUWzotYk2hxxFlxX7tAghqljbhXITugaiSHMlDZeR1XCLOWc1Ke/FkXazx+2sB3q7xqKMJNMrB4QIzobsnisOaAnzvyKzx4+txpT5WcRN8RPJc1IsrJWsZVy6dC9Nou5eYx4hmAFsllIdwi4d5nKBnFw1Hrgs7mr8YcKrRIngJ7Px2P+eNLn5c7B6Ki0mgLXENZOhvJxoSJHuJxaxSnsH4S61DSg2paQ0+43OBvKF88gUAZXQmmhUIUrVoZpyqByuxJHaKe4vICOauYKmNdRPE6Ww3ZkJ/Ium5ZcyUbHQL7/s48fnciqnArjAaqex1rANglcvJ0IsCTENilUFAI4usy07GVw3fBOitLCiH74vpvY9JDm1S1Rfjj1whZQPlco1bCcQN4AtXcK7HWAa9vCa0jylrZJSVqWWWqLEF1FLAIXWjJVt+vkhnH+w8wCf+GLeE7pNblhroldN6hvocSmXfEOmflQya1Q0tJGETJ/ci9KY8PRsBxr8bUzP5u26qdNzCsY2zD5PiYK97QqPXuWLVaPm7BG++qrkzFzD5S221nw5Tzzs12OCF2NHAQ2Tc8P2cjvMlffnW+UaBT/vZ+9lXkMyvObi57xhbeNeKC7sg46B1QYgS/QTyDyfNd2bItJgV6R7WtQL0slZhnWc3XCR1zre3CJZg65tqw7K+UVUvgRN3h9Ss8b99MZwkRj9CGbVnwu4ZBx/J3fKA3KX/oRd8IqZ0rsTRurgzQK1/WkDILzxmj5s7D7I6yt2aPA0mY3sXoo/1oB4MZpzgaDMQUouQ89xxhSBScofP6n3RkIn5JNIufksHPxUj86bqkeciPZ6ngxK9IYKzAbDB4iuHBYCTO+jCJyqReprxgCRcilDiVdM2TKUXILRVGmdfE1b6zhtlZ3lr7MiHfwE3HTqDroOeGcsDDTHsqLhR4BhNIUVxOr8Wrl+MTzund7HyItgXDzMjp+PTl0cnp0emL2fj1ZDzG/189EYEpLCq4OUcWiF8kOIVRIV65CtXjVyvX+UBm0Ud907QRa1STqQLX4Sx/Tyhdh5KJ1KachaFFFPyuV6QN9+RH4pLr3g//oShsZ0zB5kxPwPhn2IbU3Zay7B9+egTvWoYc4ALzp6Rkgz0OprC6G8b0lmechvNcA/yKJYI8hCXC/kBtHycZHTAZuEUj6YayXBM/yhjGr6OYq/J2JN5jvovgGmIFkQm56n2gXQqMBE6qKr2qgQeeiz+OpitbHp07u4Cs49F5TeXtRJwUk2TWpcR6KizyW3Rh27svcNO557cpRHQY/CmIqFXYQX+cFEDl8o3E1OVVijy4MbFRBLTud8gbIBRqwV6YqLQl0n0jJZKYSBMG5Ii/O+zHOWEO0N6Y6WbZ7qz6C0tOaise753fajZtD8GLBM21X/aVo2B/wHp/0KyPNNr68m37KxAqpEOvqD1FY7638ZzPE+tkdDIa862KVwSmCk+8/p52kTcDy/LgRvVo5K33C+//Xh77+X+wJQEjLZ51v6k+yMPLKkfOuwrbpeaNBoP1eq4CvfNms+HX+TrJG6zSQWEyYPstFBT4DdjP3vZ3z+fi25fJJyDnLby9xvQLWKYdeKe8ZhTpQgzQSeMHq5uvLW08OHXo+XCB31xPefupL1fno1WZHPc/Kbs6cAuWkkXaDGDqS9CbT7hc/AsO0Tcj
+sidebar_class_name: "post api-method"
+info_path: docs/api/task-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Decline an invitation"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/invitations/decline"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Only for the person whose email was invited.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"token","in":"query","required":true,"schema":{"type":"string"},"description":"The `token` of the invitation"}]}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={undefined}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"200":{"description":"Invitation declined","content":{"text/plain":{"schema":{"type":"string","example":"Invitation declined"}}}},"400":{"description":"Invalid request payload or parameters, an ID that was not found, or not enough permission","content":{"text/plain":{"schema":{"type":"string","example":"No task list with ID"}}}},"401":{"description":"Invalid or missing authentication token","content":{"text/plain":{"schema":{"type":"string","example":"Access token invalid or expired"}}}},"403":{"description":"The token may only read and this makes a change, or the account is suspended","content":{"text/plain":{"schema":{"type":"string","example":"This token may only read"}}}}}}
+>
+  
+</StatusCodes>
+
+
+      

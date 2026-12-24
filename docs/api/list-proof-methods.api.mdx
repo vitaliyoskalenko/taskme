@@ -1,0 +1,63 @@
+---
+id: list-proof-methods
+title: "List proof methods"
+description: "The kinds of proof a list can ask for when a task is completed."
+sidebar_label: "List proof methods"
+hide_title: true
+hide_table_of_contents: true
+api: eJytVn9v2zYQ/SoH/bPNsB07K7rVGAZkaTdkWNCicdBtbQDT0jliLZEqSSXxDH/3vSPlX0kGDNiAILbk4927d+/uuM6CuvXZ5GM2+o7Obd1UHLQ1PrvpZwX73OlGnrNJNi2ZltoUnuyCGmfxX1GlfaBcGVJ+SQvr6L5kPFCQZ+0pTx65GGb9zHPeOh1WiLbO5qwcu7M2lHi82SDcw6CxXqdo4/Gonzn2DaAw4K2z09FIPo4x/Sbhd3BqDqUtPCLl1gQ2QQ6opql0ruTAyWcvp9aZz0uulXwLq4bhRzmnVjinA9f+4L2df+Y84AcEaNgFnbDo4sDGB6fNbbbpZ0bV/PSHfsYPSljAq6a0wYppoQKfO8b/Z1z1MzBZK8CPdoOg4ReHKuXDpS30Qv/7Uxuh8UurnRz5KMg7nMcYHjlHNYIOEfI7ofYyMgtvG3H4YjR+WooLc6cqXRA0UGvvgYgUiosqdOxTsEs2x8UJ/BBOmkrp58vyDINnec7eJ1+k9zH5oYk5bhF++xShCDidq9WKrKlWhOwLUqagUEKstVqyh3jzUplb7otbJEAqz21rgsjZt75hU0TC/lMaU4n3DJgtxXDIxsdGlGZZMprmsEH6GTJvOTaK9E6SPmxuOcpVSVtlJ7EvBvu+8Ozu2CWfratgUobQ+MnJiTRszUMcOFGNzh43P1RQtHksY/KRSdRtQ19Jxqk1Dtt6R4AEkejRDM/JCG/Sl5+3uv31w/RJ5DNDZ+8uOq4Wztb0mu+4knYElBDArKevYfLNrmDJVuYTRlHTYAgZgzbmgu51KOltRCcsa7OwEWan9alMrUtl1C1wouLw+gTP+zdX04hIpl0ttiL1OO9kGPp+/I4PYwOnD/RUagE8ithuKztXFdArl5cQsUjOVpWaWwezO07e6j2Ogxk2/GQ+mV5vKikOez26ghwlzz1HytNMMrRO/xWPTOinSDP9EA1+nA3pD9tGtUN4LAAk8UumFtJ21Ov9E8O93pDOujCRyqhboXwm4p2Rz3EqKhpppwipmfww8Rq52vdUPznzkZZ9mZCvl3YTJ5C81/OKU8DDTDsqXmOAeTCBFOni6i19/3I0lpyup+d9NCwYFkZOR6cvB+PTwemL6ejVZDTC358dEV4onB1Mw1mEMzuciDNa2dZ5rhZd1Dd1E1aEn6rCSx3O0veI0rYoGcUGlSwqXmBJtWGrSOPv2Q3pQuous5k9eJiZtqpmYi70eExogV2xuttSlvzDT4fguhHIHi4weXKONvelBVOyxQTTe5luGs5TDfCrCpIHGeaiL7V9nGSwstPhFo2E9ZHkGvlRVSX4daC5ypdD+iB73tuaRUFc+VT1LtAuBUECJ0URX5XAA8+z3wdXK5MPzq1ZQNZhcF5yvpzQeDaJZm1MrKPCIL9F67e9+2L0Kl0xYohgMfJjECqV30F/nBRApfIN6crKY5A8pDGxSwhadzvkNRCSWogXISruBwmVEolMxAkDcuhzi8vHnDEHeG8sdItsd1YgbZ/UVjzOWbfVbNwbJCsEzWXo4nVCWFj25quAxaZFH3G0deXb9pdnVEj7TlF7ikZy2ZI5nybWeDgejuT+gFYKmCoy8dJVJd2fHl+ejubder/n/ocbYLcPDvYlYMVFtO521sfseGdhy5SALT+s13Pl+dpVm428RuM4uUreyC50Ws1lhOMmiQNRZweLUy4NTdgvzaeXwqMd+ssbWUPqeIc92lnR+/b2aFYHvgEzWsQRDaj9DkS6/mxusN//BuUE8aM=
+sidebar_class_name: "get api-method"
+info_path: docs/api/task-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"List proof methods"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/proof-methods"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+The kinds of proof a list can ask for when a task is completed.
+
+<ParamsDetails
+  parameters={undefined}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={undefined}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"200":{"description":"List of proof methods","content":{"application/json":{"schema":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string","example":"photo"},"dateCreated":{"type":"string","format":"date-time"},"lastModified":{"type":"string","format":"date-time"}},"required":["id","name","dateCreated","lastModified"],"title":"ProofMethod"}}}}},"401":{"description":"Invalid or missing authentication token","content":{"text/plain":{"schema":{"type":"string","example":"Access token invalid or expired"}}}},"403":{"description":"The token may only read and this makes a change, or the account is suspended","content":{"text/plain":{"schema":{"type":"string","example":"This token may only read"}}}}}}
+>
+  
+</StatusCodes>
+
+
+      

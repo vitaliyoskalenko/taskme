@@ -1,0 +1,71 @@
+---
+id: revoke-an-invitation
+title: "Revoke an invitation"
+description: "Only for the person who sent it."
+sidebar_label: "Revoke an invitation"
+hide_title: true
+hide_table_of_contents: true
+api: eJylVn9v2zYQ/SoE/1lrOLaTFcVqDAOyJAMyLG2RuOi2NoBp6WxxoUiNpJJ4hr/73pHyj7rJMKBFAEvq8e7du3t3XMmoFkGOP8nRG3FF9Yx8EMqWQtt7HVXUzgZ525clhcLrht/lWL6zZinmzotYkWhwxFnxUDkRyEah40D2ZaCi9Tou4XolZ6Q8+dM2Vni9XcNfo7yqKeJoMrB4gd9d0MsSPjTHahRO9aWnv1vtqZTj6FuC/6KiWsnxSsZlw2dD9Nou5PoQ6+W5cPMEdOddMoTHo8YFna3ejDhCaJAtBXZ6Mhrxz4GrrQPh6d7dEYMsnI1IOyGhxzhsjGLcq2cR9iU9qrox9LTHNf715atn4iujS8FcUIiiUUvjVClQiB2ffZRPIOlYqSgeVBDWRdSqtWWfDfmNrGsXFReu1iGw729M460TUYU7YTRQPehYAcA2kePnEwGehMAuhEJzIL4uMhsRXHwzrNOioBCyL67+JiY9NqmVNgi//xrhBP2Sz9VqKRz3uydQzdKIlQ74fEdQiigqZReUqOUeU0UBqiGCIEIbGrLltzfJhOM9ASbhX7MlfIekVNbSHUF0+93dl8i8Je5y7nu0SeWgI2Rs0DGynyU2lsM9zQ9X+1pcD3N3Jl37+41qW29wrIqxCePhkDugpkHj3VA1Wh7q8L13ZVuk4mYfSYSbMXHDPGTp7Q+LLS0cRHaq5/dshC/54RfnawV65a8fJ19FPrXi9P1lx+Dcu1qc0z0Zh/4HlBjBdxAvYPJyW8Zsi7kBLammEaifpSJSmbv7XULH3Gs7dwmmjrlWLIMrZdUCONEH8PoVnuuLm0lCxBO0ZlsWwFZAUDA/4wdapfyj550wkrxLsTBupgzQK19UaG1uRGeMmjkPs3vK3uodDiRhOheDz/az7fUmnOKg1xM3aFLOc8cRhsaUM3Re/5OOjMXPiWbxYzL4aToQf7g2aQDtyJNVcOJXJDBmYNbrPcdwrzcQp12YRGXqZqZ8yi09FaHAqdTnPKlShCyxMMi8Jq52SutnZ3lp7cqEfAOLkJ1ACEHPDOWA+5l2VJwr8AwmkKK4vHknfng9OuacPkzO+pAxGGZGTkYnr4+OT45OXk1Gb8ajEf7+7IgITOG0hJszZIH40wRnalSIV65E9fjT0rU+kJl3US/qJmKLajJl4Dqc5ueE0rUomUiy5SwMzaPgb11H2vBAfiAuue7dMuiLqW2NmbI50xOwDhi2IXW/oSz7h58OwYeGIQe4wDwqKNlgjYMpHalmTNc88zSc5xrgf7FUkIewRNgnqO1hktEBk4FbCEnXlNs18aOMYfw6ipkq7gbiI+a9CK4m7iAyIVe9C7RNgZHASVmmTxXwwPP096ObpS2Ozpydo63j0VlFxd1YHE/HyaxNiXVU8Gqdt2Gj3Ve46Dzw1xQiOiyCFERUKmyhHyYFULl8A3Hj8mpFHixMbBiBXvdb5DUQCjVnL0xU2hrp9pESSUykCQNyxF8t9uWMMAdoZ8x0c9turbrrS05q0zzeO7/p2bRNBC8WiGu3/EtHwX6Hdf+ouT/SaOvKt9FXIFRIh66jdhSN+ArHcz5PrOPB8WDEVytIKWKq8MTrrmzXaTFwV+5drw4m3mq3//7P1bEb+XuLEpHTrll1q+qT3L+e9uX44OLYbSvslwqA2X61mqlAH7xZr/kzJOP5anrLu9FrNePhjY1W6sDP2I5zhY78jzxeXHcX0pfiyRvmM2l0H5Vd7tayxGNe2l+ksb6FfW74vb3Od5om7h3e97+/3c8vfruYXMBQfblJDzZncv0kKlCWLNKiAG0bkPlqBnTr9b+UYzsl
+sidebar_class_name: "delete api-method"
+info_path: docs/api/task-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Revoke an invitation"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"delete"}
+  path={"/invitations/{invitationId}/revoke"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Only for the person who sent it.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"invitationId","in":"path","required":true,"schema":{"type":"string"},"description":"ID of the invitation"}]}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={undefined}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"200":{"description":"Invitation revoked","content":{"text/plain":{"schema":{"type":"string","example":"Invitation revoked"}}}},"400":{"description":"Invalid request payload or parameters, an ID that was not found, or not enough permission","content":{"text/plain":{"schema":{"type":"string","example":"No task list with ID"}}}},"401":{"description":"Invalid or missing authentication token","content":{"text/plain":{"schema":{"type":"string","example":"Access token invalid or expired"}}}},"403":{"description":"The token may only read and this makes a change, or the account is suspended","content":{"text/plain":{"schema":{"type":"string","example":"This token may only read"}}}}}}
+>
+  
+</StatusCodes>
+
+
+      

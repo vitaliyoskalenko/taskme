@@ -1,0 +1,71 @@
+---
+id: delete-a-category
+title: "Delete a category"
+description: "Its lists or notes stay, without a category. Its subcategories become top-level."
+sidebar_label: "Delete a category"
+hide_title: true
+hide_table_of_contents: true
+api: eJy1Vu9v2zYQ/VcIfllnOI6dFcVqDAOyJAMyrGvRuOi2NoBp6WxxoUiNpJJ4hv/3vSNly82PfSkWBLGsHO/evXt3x42MahXk9JOcTMSZirRyXlOQ10NZUii8bqJ2Vk7lZQzC6IC/zgvrIgURoloPxZ2OlWujUKLIx9cjwcahXRR7f2JBhatJRNccGbolM5JDGahovY5rRN/IBSlP/rSNFb5ebxG/UV7VFMmHZGDxBTh2QS5LeNCMrFE4M5Se/m61p1JOo28J3ouKaiWnGxnXDZ8M0Wu7kttHmZ0LtxSxon0CksPfHzUu6Gzzasz+Q+NsADdweTI+4Y8vHXX0rUVJBrgZYOFsJBsTCrqPx41RjHnzLLqhpHtVN4ae8rfFz1C+HI8fx760t8roUjALFKJo1No4VXKxeh6HQlmBdGOlorhTgesolq615bCrqiDr2lUlGvK1DoF9f2USvzkRVbhJ2klaAYB9IpPnEwGehMCuhIIoEF+jPLCBhm7oq2GdFgWFkH0J3cek+yaJaIfwu8cIZxV152q1Fs6aNVgH1cqWYFYHvL6B4tEPlbIrStSyulRRgOooNPdGaMiWXy+RGcd7AkzCv2VL+OYy5h66ITTbobKHEpm3xApnzUMmlUMHyaw4OczNNZXHfSsfb/oW3KYu9re7Hm29gXEVYxOmx8dc95pGjXfHqtHyYd+9865si1TS7CO13W4oXHH2udkOR8OeDA4iuy7n79kIb/LDz87XCqTKXz7OHkU+teL03WXH29K7WpzzTHJQPaDECJaDeAGTb/fFy7aYE+gg1TQCVbNUoCmzpt8mdMy4tkuXYOqYK8Tif6OsWgEnqg+vj/C8v7iaJURLVj3bsuz3bYO+5Wd8pLmbPvSya4fU1KVYGbdQBuiVLyoImuXnjFEL52F2S9lb3eNAEqZzMfpsP9vBYMYpjgYDcQVpcp49RxgVc84QAvgnHZmKnxLN4odk8ON8JP5wbVI+REgMgBN/QwLDBWaDwXMMDwYjcdqFSVQmDTPlcxbyXIQCp5K6eT6lCLmxwijzmrjq+2uYnYVES18m5Bu49dgJ5B/0wlAOeJhpR8U5FB7ABFIUl1dvxfevxhPO6cPsbIjmBcPMCJbAq6PJydHJy9n49XQ8xu+fHRGBKZyXcHOGLBB/nuDMjQrxjStRPX61dq0PZJZd1Iu6iWuBf5kycB1O8/PBhk3NylkYWkbB7zpF2nBHHnuX696tgKGY29aYOZszPQFLgGEbUrc7yrJ/+OkQfGgYcoALTKGCks1d5cCUjlQzpvc86TSc5xrgv1glyENYImwR1PZhktEBk4FbNJKuKcs18aOMYfw6ioUqbkbiI6a8CLgmsILIhFz1LtA+BUYCJ2WZXlXAA8/z34+u1rY4OnN2CVnHo7OKipupmMynyaxNiXVUWOS3bMOud1+OXyMNvE0hosP4T0FEpcIe+sOkACqXbySuXF6oyIMbE3tFQOt+j7wGQqGW7IWJSruCQ+VEEhNpwoAc8VeLLbkgzAHqjZlulu3eqruu5KR24vHe+Z1m0w4RvE7QXP3KLx0F+w2W/L1mfaTR1pVv11+BUCEdOkX1FI35wsZzPk+syWgyGvNVCq0UMVV44nUXtPO0Og6ugw/H3aZfef/HrbLbDwe7FDDTYtp02+yT7F3gwPTgSokFVCEjttlsFirQB2+2W36NnvJ8U73mlem1WvB0x8ordeBnLM2lgmT/I9cX77sb6rfiiSvnM8C7l8qu+10t8Zg3+QHy7TWsczccrHq+5jTx4Oih98OFf37x68XsAobqyzX7YK0m109iAl3JIm2R7XYPMd/WgG67/ReFcUpf
+sidebar_class_name: "delete api-method"
+info_path: docs/api/task-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Delete a category"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"delete"}
+  path={"/categories/{categoryId}"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Its lists or notes stay, without a category. Its subcategories become top-level.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"categoryId","in":"path","required":true,"schema":{"type":"string"},"description":"ID of the category"}]}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={undefined}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"202":{"description":"Category deleted","content":{"text/plain":{"schema":{"type":"string","example":"Category deleted"}}}},"400":{"description":"Invalid request payload or parameters, an ID that was not found, or not enough permission","content":{"text/plain":{"schema":{"type":"string","example":"No task list with ID"}}}},"401":{"description":"Invalid or missing authentication token","content":{"text/plain":{"schema":{"type":"string","example":"Access token invalid or expired"}}}},"403":{"description":"The token may only read and this makes a change, or the account is suspended","content":{"text/plain":{"schema":{"type":"string","example":"This token may only read"}}}}}}
+>
+  
+</StatusCodes>
+
+
+      

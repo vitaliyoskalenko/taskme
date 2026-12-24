@@ -1,0 +1,71 @@
+---
+id: delete-a-template
+title: "Delete a template"
+description: "Deletes a template of your own. Lists made from it keep their fields."
+sidebar_label: "Delete a template"
+hide_title: true
+hide_table_of_contents: true
+api: eJytVu9v20YM/VcIfVlrOI6ddsVqDAOyJAMytGvRuOi2NoDPEm3dLN+pd6cknuH/fY93suWmyb60QQDrB0U+Pj6St8mCWvhs/DEbPaMJr+pKBfbZdT8r2OdO10Fbk42zc64YL0hRaI3IzmltG0f21gzolfbB00oVTHNnV6QDLZlrCiVrR3PNVeEHWT/znDdOhzUibrIZK8futAklbq+3CForp1YI5Hw0MLhB8F3IywIetMCpFb7pZ44/N9pxkY2Daxje85JXKhtvsrCu5UsfnDaLbHs/nctzgQ9w+3QyCX93VFuvk82PQ/Hva2s8CIHLk+GJ/HzpaEcZFZEgAZhbE9iEiILvwjHeC+bNo+j6Gd8puOGH/G3x18+eD4dfx740N6rSBQkL7APVal1ZVZB11PHYJ2UI6YZSBbpVnowNNLeNKfpiKHdsbLMoqWa30t6L729M4g9LQfklVRAF3epQAsA+kdHjiQBPRGAWpCAKxNe5EhsKdsnfDOs0z9n75It0F5Pv6iiiHcJnD5RZlBK/W6k1WVOtwTqoVqYAs1qUv4zdkZfKLDhSK+pSeQ6qA8HCN75mU3wHiUi8B8BE/FuxhG8pY+qhJaPZDpXdz5B5w6Jw0TxkUlp0UJYUl/VTc42z411r+ONN14Hb2MTuZteijatgW4ZQ+/HxsZR9xYPa2WNV6+x+2711tmjyWNHkI3bdbiZcSfKp1w4nw54LCZK1TS73yQhP0sVv1q0UOM1+/zD5KvKpodO3ly1tcUKd8w1XFqIHlBBAsqcnMHm6r12yxZhAA6m6JhTNcI6eTJJ+E9EJ4drMbYSpQyqQaP+1MmoBnCg+vH6F593F1SQimovoxVZUv+8atK1c4wcNyulHz9tuiD1d0KKyM1UBvXJ5CT2L+mxVqZl1MLvh5G3V4UASVeti8Ml8Mr3eRFIc9Hp0BWVKnh1HmBRTydA6/W/8ZEy/Rprp52jwy3RAf9kmCh8aZAEgib9mwmyBWa/3GMO93oBO2zCRyihhoXwqOp6Sz/FVFLeMpxgh9ZUfJF4jV1179ZMzH2npyoR8vXSeOIH6vZ5VnAIeZtpScS5CBxNIkS6v3tBPL4Yjyen95KyP3gXDwgh2wIuj0cnRyfPJ8OV4OMT/3y0RXiicFnBzhiwQfxrhTCvlw2tboHrySDam52reRr1Y1WG9W4+IfpquI0rboGQUe1WyqHgeSJ61ijT+lt2ALqXu7Qbo09Q0VTUVc6HHYwcI7IrVzY6y5B9+WgTva4Hs4QINnnO0uS0tmNJoesH0TgadhvNUA7zFJkEeZJixRFDb+0kGC0wyLtBIesVJrpEfVVWCH6eDmcqXA/qAIU/erlgUxJVPVW8D7VMQJHBSFPFRCTzwPP3z6Gpt8qMza+aQdTg6Kzlfjmk0HUezJibWUmGQ37zxu959PnyJNPA0hggW0z8GoVL5PfT7SQFUKt+Armzap8hDGhNrhaB1t0cez0FqLl6EqLgqJFRKJDIRJwzIoX8aLMkZYw5wZyx0i2z3Vu1pJSW1E49z1u00G1cIyTZBc3Ubv7DszQ/Y8Xda9BFHW1u+XX95RoW0bxXVUTSU85rM+TSxRoPRYCgnKbRSwFSRideez9Lh8OBseH/cbbqN991Oku1SONifwBa30abdYB/3B0cP+/HBKRJLp0QWYrLZzJTn967abuUx+sjJ4fRatqTTaiYTHWuu0F6usSfnCjL9n/yevGsPpU/pgVPmI7jbh8qsu/Wc4TIt7wPk22tYpw442O5ysqnDwaeH3g93/PnFq4vJBQzVl6v13iqNrh/EBLqiRdwc220HMR7QgG67/Q8Dzz/E
+sidebar_class_name: "delete api-method"
+info_path: docs/api/task-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Delete a template"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"delete"}
+  path={"/templates/{templateId}"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Deletes a template of your own. Lists made from it keep their fields.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"templateId","in":"path","required":true,"schema":{"type":"string"},"description":"ID of the template"}]}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={undefined}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"202":{"description":"Template deleted","content":{"text/plain":{"schema":{"type":"string","example":"Template deleted"}}}},"400":{"description":"Invalid request payload or parameters, an ID that was not found, or not enough permission","content":{"text/plain":{"schema":{"type":"string","example":"No task list with ID"}}}},"401":{"description":"Invalid or missing authentication token","content":{"text/plain":{"schema":{"type":"string","example":"Access token invalid or expired"}}}},"403":{"description":"The token may only read and this makes a change, or the account is suspended","content":{"text/plain":{"schema":{"type":"string","example":"This token may only read"}}}}}}
+>
+  
+</StatusCodes>
+
+
+      

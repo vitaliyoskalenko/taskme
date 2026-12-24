@@ -1,0 +1,71 @@
+---
+id: update-a-category
+title: "Update a category"
+description: "Changes the name, the icon and the parent; without `parentId` it becomes top-level. The type can't change."
+sidebar_label: "Update a category"
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "put api-method"
+info_path: docs/api/task-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Update a category"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"put"}
+  path={"/categories/{categoryId}"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Changes the name, the icon and the parent; without `parentId` it becomes top-level. The type can't change.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"categoryId","in":"path","required":true,"schema":{"type":"string"},"description":"ID of the category"},{"name":"X-Sync-Conflict-Check","in":"header","required":false,"schema":{"type":"string","enum":["1"]},"description":"With `1`, the update is refused with 409 when the stored item has a later `lastModified` than the one you send. Without it, your update replaces what is stored."}]}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"parentId":{"type":"string","nullable":true,"description":"ID of the top-level category it is in"},"type":{"type":"string","enum":["TASK","NOTE"],"description":"TASK: a category of lists; NOTE: of notes"},"name":{"type":"string"},"icon":{"allOf":[{"type":"string","enum":["BACKPACK","BOOK","BOOKMARK","BRUSH","CAKE","CALL","CAR","CELEBRATION","CLIPBOARD","FLIGHT","FOOD_BEVERAGE","FOOTBALL","FOREST","GROUP","HANDYMAN","HOME_REPAIR_SERVICE","LIGHT_BULB","MEDICAL_SERVICES","MUSIC_NOTE","PERSON","PETS","PIANO","RESTAURANT","SCISSORS","SHOPPING_CART","SMILE","WORK"],"title":"Icon"}],"nullable":true},"dateCreated":{"type":"string","format":"date-time"},"lastModified":{"type":"string","format":"date-time"}},"required":["type","name","dateCreated","lastModified"],"title":"CategoryRequest"}}}}}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"200":{"description":"Category updated","content":{"text/plain":{"schema":{"type":"string","example":"Category updated"}}}},"400":{"description":"Invalid request payload or parameters, an ID that was not found, or not enough permission","content":{"text/plain":{"schema":{"type":"string","example":"No task list with ID"}}}},"401":{"description":"Invalid or missing authentication token","content":{"text/plain":{"schema":{"type":"string","example":"Access token invalid or expired"}}}},"403":{"description":"The token may only read and this makes a change, or the account is suspended","content":{"text/plain":{"schema":{"type":"string","example":"This token may only read"}}}},"409":{"description":"Someone changed it after the `lastModified` you sent. Nothing was saved; the answer is the stored one. Only with `X-Sync-Conflict-Check: 1`.","content":{"application/json":{"schema":{"type":"object","properties":{"id":{"type":"string"},"userId":{"type":"string"},"parentId":{"type":"string","nullable":true,"description":"ID of the category it is in"},"type":{"type":"string","enum":["TASK","NOTE"],"description":"TASK: a category of lists; NOTE: of notes"},"name":{"type":"string"},"icon":{"allOf":[{"type":"string","enum":["BACKPACK","BOOK","BOOKMARK","BRUSH","CAKE","CALL","CAR","CELEBRATION","CLIPBOARD","FLIGHT","FOOD_BEVERAGE","FOOTBALL","FOREST","GROUP","HANDYMAN","HOME_REPAIR_SERVICE","LIGHT_BULB","MEDICAL_SERVICES","MUSIC_NOTE","PERSON","PETS","PIANO","RESTAURANT","SCISSORS","SHOPPING_CART","SMILE","WORK"],"title":"Icon"}],"nullable":true},"ordinal":{"type":"integer","description":"Place among the categories","default":-1},"dateCreated":{"type":"string","format":"date-time"},"lastModified":{"type":"string","format":"date-time"}},"required":["id","userId","type","name","dateCreated","lastModified"],"title":"Category"}}}}}}
+>
+  
+</StatusCodes>
+
+
+      

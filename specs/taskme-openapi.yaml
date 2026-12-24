@@ -1,12 +1,43 @@
 openapi: 3.0.3
+
 info:
   title: Task Management API
-  description: REST API for managing task lists, tasks, notes, notifications, and global search in a collaborative task management application.
-  version: 1.0.0
+  description: |-
+    REST API for managing task lists, tasks, notes, notifications, and global search in a collaborative task management application.
+
+    **Token.** Send an API token as `Authorization: Bearer <token>`. You make one in TaskMe under **Developer settings (API)**. A token with only the `read` scope may not make changes. Managing the account, tokens and connected apps is not possible with an API token.
+
+    **Dates** are ISO 8601 in UTC, such as `2026-12-24T09:00:00Z`. You send `dateCreated` and `lastModified` yourself.
+
+    **Empty fields.** A field without a value is left out of an answer. In a request, `null` is the same as leaving the field out.
+
+    **Updates replace the whole item.** Read it, change what you need, set `lastModified` to a later time, and send all of it back. When someone else may change the same item, add the header `X-Sync-Conflict-Check: 1`: the update is then refused with 409 when the stored item has a later `lastModified` than yours. So that it notices every change made after you read the item, send the time just before you read it, not the time of the update.
+
+    **Errors** are plain text. An ID that doesn't exist, or that you may not see, is answered with 400.
+  version: 1.1.0
 
 servers:
   - url: https://taskme.pro/api
     description: Production server
+
+tags:
+  - name: 01 Tasks - Views
+  - name: 02 Tasks
+  - name: 03 Lists
+  - name: 04 Notes
+  - name: 05 Notifications
+  - name: 06 Search
+  - name: 07 Completions
+  - name: 08 Comments
+  - name: 09 Members and invitations
+  - name: 10 Shares
+  - name: 11 Categories
+  - name: 12 Tags
+  - name: 13 Templates
+  - name: 14 Files
+  - name: 15 Profile
+  - name: 16 Activity log
+  - name: 17 Sync
 
 paths:
   # 01 Tasks - Views
@@ -29,6 +60,8 @@ paths:
                   $ref: '#/components/schemas/Task'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   /tasks/starred:
     get:
@@ -49,14 +82,18 @@ paths:
                   $ref: '#/components/schemas/Task'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   /tasks/daily:
     get:
       tags: ["01 Tasks - Views"]
       summary: Get today's tasks
-      description: Returns tasks scheduled or due today for the authenticated user.
+      description: Returns tasks due today, or with a reminder today, for the authenticated user. Completed tasks and the rows of lists of records (such as expenses) are left out.
       security:
         - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TimeZone'
       x-position: 30
       responses:
         '200':
@@ -67,16 +104,22 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   /tasks/upcoming:
     get:
       tags: ["01 Tasks - Views"]
       summary: Get upcoming tasks
-      description: Returns tasks with future due dates for the authenticated user.
+      description: Returns tasks due, or with a reminder, in the next 7 days for the authenticated user. Completed tasks and the rows of lists of records (such as expenses) are left out.
       security:
         - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TimeZone'
       x-position: 40
       responses:
         '200':
@@ -87,16 +130,22 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   /tasks/overdue:
     get:
       tags: ["01 Tasks - Views"]
       summary: Get overdue tasks
-      description: Returns tasks past their due date for the authenticated user.
+      description: Returns tasks past their due date or reminder for the authenticated user. Completed tasks and the rows of lists of records (such as expenses) are left out.
       security:
         - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TimeZone'
       x-position: 50
       responses:
         '200':
@@ -107,15 +156,19 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   # 02 Tasks (core operations)
   /lists/{listId}/tasks:
     get:
       tags: ["02 Tasks"]
       summary: List tasks in a list
-      description: Returns all tasks belonging to the specified list, sorted according to the list settings.
+      description: Returns all tasks belonging to the specified list, sorted according to the list settings. Subtasks are among them, with `parentId`.
       security:
         - bearerAuth: []
       parameters:
@@ -124,7 +177,7 @@ paths:
           required: true
           schema:
             type: string
-          description: ID of the task list
+          description: ID of the list
       x-position: 10
       responses:
         '200':
@@ -135,15 +188,17 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
     post:
       tags: ["02 Tasks"]
       summary: Create a new task
-      description: Creates a new task in the specified list.
+      description: Creates a new task in the specified list. It needs the edit permission. The server gives the ID and the place in the order.
       security:
         - bearerAuth: []
       parameters:
@@ -152,6 +207,7 @@ paths:
           required: true
           schema:
             type: string
+          description: ID of the list
       requestBody:
         required: true
         content:
@@ -170,6 +226,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   /lists/{listId}/tasks/clear:
     post:
@@ -184,12 +242,58 @@ paths:
           required: true
           schema:
             type: string
+          description: ID of the list
       x-position: 90
       responses:
         '200':
           description: Task list cleared
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Task list cleared
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /lists/{listId}/tasks/order:
+    put:
+      tags: ["02 Tasks"]
+      summary: Set the order of tasks
+      description: Puts the tasks in the order given. Send every task that is shown together, or every subtask of one task.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: listId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the list
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskOrder'
+      x-position: 75
+      responses:
+        '200':
+          description: Tasks ordered
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Tasks ordered
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   /lists/{listId}/tasks/{taskId}:
     get:
@@ -203,11 +307,13 @@ paths:
           required: true
           schema:
             type: string
+          description: ID of the list
         - name: taskId
           in: path
           required: true
           schema:
             type: string
+          description: ID of the task
       x-position: 30
       responses:
         '200':
@@ -216,14 +322,17 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
     put:
       tags: ["02 Tasks"]
       summary: Update task
+      description: 'Updates a task. It replaces the whole task: send back everything GET gave, with your changes. A field you leave out is emptied, except `sectionId`. That includes `tags`, `assignees`, `attributes` and `fileCount`. To complete a task, create a completion.'
       security:
         - bearerAuth: []
       parameters:
@@ -232,11 +341,14 @@ paths:
           required: true
           schema:
             type: string
+          description: ID of the list
         - name: taskId
           in: path
           required: true
           schema:
             type: string
+          description: ID of the task
+        - $ref: '#/components/parameters/ConflictCheck'
       requestBody:
         required: true
         content:
@@ -247,12 +359,23 @@ paths:
       responses:
         '200':
           description: Task updated
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Task updated
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: 'Someone changed it after the `lastModified` you sent. Nothing was saved; the answer is the stored one. Only with `X-Sync-Conflict-Check: 1`.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
 
     delete:
       tags: ["02 Tasks"]
@@ -265,24 +388,34 @@ paths:
           required: true
           schema:
             type: string
+          description: ID of the list
         - name: taskId
           in: path
           required: true
           schema:
             type: string
+          description: ID of the task
       x-position: 50
       responses:
         '202':
           description: Task deleted
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Task deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   /lists/{listId}/tasks/{taskId}/move:
     post:
       tags: ["02 Tasks"]
       summary: Move task to another list
+      description: 'Moves one task and takes it out of its section. Its subtasks stay: move each of them too.'
       security:
         - bearerAuth: []
       parameters:
@@ -291,11 +424,13 @@ paths:
           required: true
           schema:
             type: string
+          description: ID of the list
         - name: taskId
           in: path
           required: true
           schema:
             type: string
+          description: ID of the task
       requestBody:
         required: true
         content:
@@ -306,10 +441,17 @@ paths:
       responses:
         '200':
           description: Task moved
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Task moved
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   /lists/{listId}/tasks/{taskId}/reorder:
     post:
@@ -323,11 +465,13 @@ paths:
           required: true
           schema:
             type: string
+          description: ID of the list
         - name: taskId
           in: path
           required: true
           schema:
             type: string
+          description: ID of the task
       requestBody:
         required: true
         content:
@@ -337,11 +481,18 @@ paths:
       x-position: 70
       responses:
         '200':
-          description: Task reordered
+          description: Task list reordered
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Task list reordered
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   /lists/{listId}/tasks/{taskId}/tag:
     post:
@@ -355,11 +506,13 @@ paths:
           required: true
           schema:
             type: string
+          description: ID of the list
         - name: taskId
           in: path
           required: true
           schema:
             type: string
+          description: ID of the task
       requestBody:
         required: true
         content:
@@ -370,16 +523,24 @@ paths:
       responses:
         '201':
           description: Tag added
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Tag added
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   # 03 Lists
   /lists:
     get:
       tags: ["03 Lists"]
       summary: List all task lists
+      description: Returns the lists of the authenticated user, their own and those shared with them.
       security:
         - bearerAuth: []
       x-position: 10
@@ -394,10 +555,13 @@ paths:
                   $ref: '#/components/schemas/TaskList'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
     post:
       tags: ["03 Lists"]
       summary: Create a new task list
+      description: 'Creates a list with the fields and the layout of a template. It starts sorted by creation date, newest first: change it with an update.'
       security:
         - bearerAuth: []
       requestBody:
@@ -418,6 +582,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   /lists/{id}:
     get:
@@ -431,6 +597,7 @@ paths:
           required: true
           schema:
             type: string
+          description: ID of the list
       x-position: 30
       responses:
         '200':
@@ -439,14 +606,17 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TaskList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
     put:
       tags: ["03 Lists"]
       summary: Update list
+      description: 'Updates a list. It needs the edit permission. It replaces the whole list: send back everything GET gave, with your changes. A field you leave out is emptied, except `layout`. Another `template.id`, of a common template or the owner''s own, gives the list the fields of that template.'
       security:
         - bearerAuth: []
       parameters:
@@ -455,6 +625,8 @@ paths:
           required: true
           schema:
             type: string
+          description: ID of the list
+        - $ref: '#/components/parameters/ConflictCheck'
       requestBody:
         required: true
         content:
@@ -465,15 +637,28 @@ paths:
       responses:
         '200':
           description: Task list updated
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Task list updated
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: 'Someone changed it after the `lastModified` you sent. Nothing was saved; the answer is the stored one. Only with `X-Sync-Conflict-Check: 1`.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskList'
 
     delete:
       tags: ["03 Lists"]
       summary: Delete list
-      description: Deletes a non-default task list.
+      description: Deletes a non-default task list with all its tasks, for all its members. Only its owner may.
       security:
         - bearerAuth: []
       parameters:
@@ -482,14 +667,22 @@ paths:
           required: true
           schema:
             type: string
+          description: ID of the list
       x-position: 50
       responses:
         '202':
           description: Task list deleted
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Task list deleted
         '400':
-          description: Cannot delete default list
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   /lists/{id}/leave:
     post:
@@ -504,17 +697,28 @@ paths:
           required: true
           schema:
             type: string
+          description: ID of the list
       x-position: 60
       responses:
         '200':
           description: Member left list
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Member left list
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   /lists/{id}/reorder:
     post:
       tags: ["03 Lists"]
       summary: Reorder task lists
+      description: Moves the list to `toIndex` among the lists of the user. `fromIndex` is not used.
       security:
         - bearerAuth: []
       parameters:
@@ -523,6 +727,7 @@ paths:
           required: true
           schema:
             type: string
+          description: ID of the list
       requestBody:
         required: true
         content:
@@ -533,10 +738,17 @@ paths:
       responses:
         '200':
           description: Task lists reordered
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Task lists reordered
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   # 04 Notes
   /notes:
@@ -557,6 +769,8 @@ paths:
                   $ref: '#/components/schemas/Note'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
     post:
       tags: ["04 Notes"]
@@ -581,6 +795,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   /notes/{noteId}:
     get:
@@ -594,6 +810,7 @@ paths:
           required: true
           schema:
             type: string
+          description: ID of the note
       x-position: 30
       responses:
         '200':
@@ -602,14 +819,17 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Note'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
     put:
       tags: ["04 Notes"]
       summary: Update note
+      description: 'Updates a note. It replaces the whole note: send back everything GET gave, with your changes. A field you leave out is emptied, the tags too.'
       security:
         - bearerAuth: []
       parameters:
@@ -618,6 +838,8 @@ paths:
           required: true
           schema:
             type: string
+          description: ID of the note
+        - $ref: '#/components/parameters/ConflictCheck'
       requestBody:
         required: true
         content:
@@ -628,10 +850,23 @@ paths:
       responses:
         '200':
           description: Note updated
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Note updated
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: 'Someone changed it after the `lastModified` you sent. Nothing was saved; the answer is the stored one. Only with `X-Sync-Conflict-Check: 1`.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Note'
 
     delete:
       tags: ["04 Notes"]
@@ -644,12 +879,22 @@ paths:
           required: true
           schema:
             type: string
+          description: ID of the note
       x-position: 50
       responses:
         '202':
           description: Note deleted
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Note deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   # 05 Notifications
   /notifications:
@@ -672,7 +917,7 @@ paths:
           schema:
             type: integer
             minimum: 1
-          description: Number of notifications per page (large values return all)
+          description: Number of notifications per page. Without it, all of them.
       x-position: 10
       responses:
         '200':
@@ -685,6 +930,8 @@ paths:
                   $ref: '#/components/schemas/Notification'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   /notifications/markAllAsRead:
     put:
@@ -696,15 +943,22 @@ paths:
       x-position: 20
       responses:
         '202':
-          description: All notifications marked as read
+          description: Notifications marked as read
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Notifications marked as read
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   /notifications/mute:
     post:
       tags: ["05 Notifications"]
       summary: Mute/unmute notifications for an entity
-      description: Mutes or unmutes push/email notifications for a specific entity (e.g., task list or task) for the current user.
+      description: Mutes or unmutes notifications about a list or a task for the current user.
       security:
         - bearerAuth: []
       requestBody:
@@ -716,11 +970,18 @@ paths:
       x-position: 30
       responses:
         '200':
-          description: Notifications muted/unmuted successfully
+          description: Notifications muted
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Notifications muted
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   /notifications/clearAll:
     delete:
@@ -732,9 +993,16 @@ paths:
       x-position: 40
       responses:
         '202':
-          description: All notifications deleted
+          description: Notifications deleted
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Notifications deleted
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   /notifications/{notificationId}:
     get:
@@ -748,6 +1016,7 @@ paths:
           required: true
           schema:
             type: string
+          description: ID of the notification
       x-position: 50
       responses:
         '200':
@@ -756,10 +1025,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Notification'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
     delete:
       tags: ["05 Notifications"]
@@ -772,14 +1043,22 @@ paths:
           required: true
           schema:
             type: string
+          description: ID of the notification
       x-position: 60
       responses:
         '202':
           description: Notification deleted
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Notification deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   /notifications/{notificationId}/markAsRead:
     put:
@@ -793,14 +1072,22 @@ paths:
           required: true
           schema:
             type: string
+          description: ID of the notification
       x-position: 70
       responses:
         '202':
           description: Notification marked as read
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Notification marked as read
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   # 06 Search
   /search:
@@ -834,7 +1121,7 @@ paths:
       x-position: 10
       responses:
         '200':
-          description: Paginated search results
+          description: One page of search results, newest first
           content:
             application/json:
               schema:
@@ -843,6 +1130,2423 @@ paths:
                   $ref: '#/components/schemas/SearchResult'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  # 07 Completions
+  /completions/waiting:
+    get:
+      tags: ["07 Completions"]
+      summary: List completions waiting for approval
+      description: Returns the completions that wait for the approval of the authenticated user, in all lists where they are an admin.
+      security:
+        - bearerAuth: []
+      x-position: 10
+      responses:
+        '200':
+          description: List of completions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TaskCompletion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /lists/{listId}/tasks/{taskId}/completions:
+    get:
+      tags: ["07 Completions"]
+      summary: List completions of a task
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: listId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the list
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the task
+      x-position: 20
+      responses:
+        '200':
+          description: List of completions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TaskCompletion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    post:
+      tags: ["07 Completions"]
+      summary: Complete a task
+      description: Marks the task done by the authenticated user. No body. It needs the perform permission. In a list that needs approval, the completion of someone who is not an admin waits until an admin approves it. A repeating task gets its next one.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: listId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the list
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the task
+      x-position: 30
+      responses:
+        '200':
+          description: The completion
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskCompletion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /lists/{listId}/tasks/{taskId}/completions/{completionId}:
+    get:
+      tags: ["07 Completions"]
+      summary: Get completion by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: listId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the list
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the task
+        - name: completionId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the completion
+      x-position: 40
+      responses:
+        '200':
+          description: The completion
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskCompletion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    put:
+      tags: ["07 Completions"]
+      summary: Approve or discard a completion
+      description: 'For admins of the list. Send the completion as GET gave it, with `isApproved: true`, or with `isDiscarded: true` and a `discardReason`. The person who completed the task is told. A discarded completion opens the task again. Only these three fields and `lastModified` are changed.'
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: listId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the list
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the task
+        - name: completionId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the completion
+        - $ref: '#/components/parameters/ConflictCheck'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskCompletion'
+      x-position: 50
+      responses:
+        '200':
+          description: Task completion updated
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Task completion updated
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: 'Someone changed it after the `lastModified` you sent. Nothing was saved; the answer is the stored one. Only with `X-Sync-Conflict-Check: 1`.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskCompletion'
+
+    delete:
+      tags: ["07 Completions"]
+      summary: Reopen a task
+      description: Deletes the completion, so the task is open again. For the person who completed it, and admins of the list. The ID of the last completion is `lastCompletionId` of the task.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: listId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the list
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the task
+        - name: completionId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the completion
+      x-position: 60
+      responses:
+        '202':
+          description: Task completion deleted
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Task completion deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /lists/{listId}/tasks/{taskId}/completions/{completionId}/proofs:
+    get:
+      tags: ["07 Completions"]
+      summary: List proofs of a completion
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: listId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the list
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the task
+        - name: completionId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the completion
+      x-position: 70
+      responses:
+        '200':
+          description: List of proofs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TaskCompletionProof'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    post:
+      tags: ["07 Completions"]
+      summary: Add a proof to a completion
+      description: For the person who completed the task, and admins of the list. For photos, send the Base64 of `[]` (`W10=`) as `data`, then upload each photo.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: listId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the list
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the task
+        - name: completionId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the completion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskCompletionProofRequest'
+      x-position: 80
+      responses:
+        '200':
+          description: The proof
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskCompletionProof'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /lists/{listId}/tasks/{taskId}/completions/{completionId}/proofs/{proofId}/file:
+    post:
+      tags: ["07 Completions"]
+      summary: Upload a proof photo
+      description: Adds a photo to a proof whose data is a list of photos.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: listId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the list
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the task
+        - name: completionId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the completion
+        - name: proofId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the proof
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  description: The photo, with its file name
+                  format: binary
+              required:
+                - file
+      x-position: 90
+      responses:
+        '200':
+          description: Proof photo set
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Proof photo set
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /lists/{listId}/tasks/{taskId}/completions/{completionId}/proofs/{proofId}:
+    delete:
+      tags: ["07 Completions"]
+      summary: Delete a proof
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: listId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the list
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the task
+        - name: completionId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the completion
+        - name: proofId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the proof
+      x-position: 100
+      responses:
+        '202':
+          description: Proof deleted
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Proof deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /proof-methods:
+    get:
+      tags: ["07 Completions"]
+      summary: List proof methods
+      description: The kinds of proof a list can ask for when a task is completed.
+      security:
+        - bearerAuth: []
+      x-position: 110
+      responses:
+        '200':
+          description: List of proof methods
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProofMethod'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  # 08 Comments
+  /comments:
+    get:
+      tags: ["08 Comments"]
+      summary: List comments
+      description: Returns the comments of a list, a task or a note that the authenticated user can see.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: targetId
+          in: query
+          required: true
+          schema:
+            type: string
+          description: ID of the list, task or note
+      x-position: 10
+      responses:
+        '200':
+          description: List of comments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Comment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    post:
+      tags: ["08 Comments"]
+      summary: Add a comment
+      description: Adds a comment, or a reply with `parentId`. The other members of the list are told about a comment on a task.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentRequest'
+      x-position: 20
+      responses:
+        '200':
+          description: Created comment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /comments/{commentId}:
+    get:
+      tags: ["08 Comments"]
+      summary: Get comment by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: commentId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the comment
+      x-position: 30
+      responses:
+        '200':
+          description: The comment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    put:
+      tags: ["08 Comments"]
+      summary: Update comment
+      description: Changes the text of a comment. Only its author may. Send the comment as GET gave it, with another `content`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: commentId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the comment
+        - $ref: '#/components/parameters/ConflictCheck'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Comment'
+      x-position: 40
+      responses:
+        '200':
+          description: Comment updated
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Comment updated
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: 'Someone changed it after the `lastModified` you sent. Nothing was saved; the answer is the stored one. Only with `X-Sync-Conflict-Check: 1`.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+
+    delete:
+      tags: ["08 Comments"]
+      summary: Delete comment
+      description: For its author, and admins of the list.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: commentId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the comment
+      x-position: 50
+      responses:
+        '202':
+          description: Comment deleted
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Comment deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /comments/{commentId}/reactions:
+    get:
+      tags: ["08 Comments"]
+      summary: List reactions to a comment
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: commentId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the comment
+      x-position: 60
+      responses:
+        '200':
+          description: List of reactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reaction'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    post:
+      tags: ["08 Comments"]
+      summary: React to a comment
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: commentId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the comment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReactionRequest'
+      x-position: 70
+      responses:
+        '200':
+          description: The reaction
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reaction'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /comments/{commentId}/reactions/{reactionId}:
+    delete:
+      tags: ["08 Comments"]
+      summary: Delete a reaction
+      description: Takes back a reaction of your own.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: commentId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the comment
+        - name: reactionId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the reaction
+      x-position: 80
+      responses:
+        '202':
+          description: Reaction deleted
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Reaction deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  # 09 Members and invitations
+  /lists/{listId}/members:
+    get:
+      tags: ["09 Members and invitations"]
+      summary: List members of a list
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: listId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the list
+      x-position: 10
+      responses:
+        '200':
+          description: List of members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Member'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /lists/{listId}/members/{memberId}:
+    put:
+      tags: ["09 Members and invitations"]
+      summary: Change the permissions of a member
+      description: For admins of the list. Send the member as GET gave it, with another `permission`. Only the permission is changed.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: listId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the list
+        - name: memberId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the member (not of the user)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Member'
+      x-position: 20
+      responses:
+        '200':
+          description: Member updated
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Member updated
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    delete:
+      tags: ["09 Members and invitations"]
+      summary: Remove a member
+      description: Takes a person out of the list. For admins of the list. The other members are told.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: listId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the list
+        - name: memberId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the member (not of the user)
+      x-position: 30
+      responses:
+        '202':
+          description: Member deleted
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Member deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /lists/{listId}/invitations:
+    get:
+      tags: ["09 Members and invitations"]
+      summary: List invitations to a list
+      description: For admins of the list.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: listId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the list
+      x-position: 40
+      responses:
+        '200':
+          description: List of invitations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Invitation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    post:
+      tags: ["09 Members and invitations"]
+      summary: Invite a person to a list
+      description: For admins of the list. The person gets an email with a link, and a notification if they use TaskMe. The invitation works for 24 hours.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: listId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the list
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvitationRequest'
+      x-position: 50
+      responses:
+        '200':
+          description: The invitation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invitation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /invitations/user:
+    get:
+      tags: ["09 Members and invitations"]
+      summary: List your invitations
+      description: Returns the invitations sent to the email of the authenticated user, newest first. Those with the status `Pending` wait for an answer.
+      security:
+        - bearerAuth: []
+      x-position: 60
+      responses:
+        '200':
+          description: List of invitations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Invitation'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /invitations/accept:
+    post:
+      tags: ["09 Members and invitations"]
+      summary: Accept an invitation
+      description: Only for the person whose email was invited.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+          description: The `token` of the invitation
+      x-position: 70
+      responses:
+        '200':
+          description: Invitation accepted
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Invitation accepted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /invitations/decline:
+    post:
+      tags: ["09 Members and invitations"]
+      summary: Decline an invitation
+      description: Only for the person whose email was invited.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+          description: The `token` of the invitation
+      x-position: 80
+      responses:
+        '200':
+          description: Invitation declined
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Invitation declined
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /invitations/{invitationId}/revoke:
+    delete:
+      tags: ["09 Members and invitations"]
+      summary: Revoke an invitation
+      description: Only for the person who sent it.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: invitationId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the invitation
+      x-position: 90
+      responses:
+        '200':
+          description: Invitation revoked
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Invitation revoked
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  # 10 Shares
+  /shares:
+    get:
+      tags: ["10 Shares"]
+      summary: List share links of a list
+      description: For admins of the list.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: listId
+          in: query
+          required: true
+          schema:
+            type: string
+          description: ID of the list
+      x-position: 10
+      responses:
+        '200':
+          description: List of share links
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Share'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    post:
+      tags: ["10 Shares"]
+      summary: Create a share link
+      description: Makes a link that opens the list without an account. For admins of the list; the default list can't be shared.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShareRequest'
+      x-position: 20
+      responses:
+        '200':
+          description: The share link
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Share'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /shares/{id}:
+    get:
+      tags: ["10 Shares"]
+      summary: Get share link by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the share
+      x-position: 30
+      responses:
+        '200':
+          description: The share link
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Share'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    put:
+      tags: ["10 Shares"]
+      summary: Update a share link
+      description: Changes the title, the rights and the expiry of the link. For admins of the list.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the share
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Share'
+      x-position: 40
+      responses:
+        '200':
+          description: Share updated
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Share updated
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    delete:
+      tags: ["10 Shares"]
+      summary: Delete a share link
+      description: The link stops working. For admins of the list.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the share
+      x-position: 50
+      responses:
+        '202':
+          description: Share deleted
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Share deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /shares/{id}/join:
+    post:
+      tags: ["10 Shares"]
+      summary: Join a list by its share link
+      description: Makes the authenticated user a member who may see the list and, unless the link is read-only, complete its tasks. The link must allow joining.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the share
+      x-position: 60
+      responses:
+        '200':
+          description: Joined to list related to share
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Joined to list related to share
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /shares/{id}/is-member:
+    get:
+      tags: ["10 Shares"]
+      summary: Check if you are in a shared list
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the share
+      x-position: 70
+      responses:
+        '200':
+          description: Whether the authenticated user is a member of the list
+          content:
+            application/json:
+              schema:
+                type: boolean
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  # 11 Categories
+  /categories:
+    get:
+      tags: ["11 Categories"]
+      summary: List categories
+      description: Returns the categories of the authenticated user, of lists and of notes. A subcategory has `parentId`.
+      security:
+        - bearerAuth: []
+      x-position: 10
+      responses:
+        '200':
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    post:
+      tags: ["11 Categories"]
+      summary: Create a category
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+      x-position: 20
+      responses:
+        '200':
+          description: Created category
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /categories/{categoryId}:
+    get:
+      tags: ["11 Categories"]
+      summary: Get category by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: categoryId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the category
+      x-position: 30
+      responses:
+        '200':
+          description: The category
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    put:
+      tags: ["11 Categories"]
+      summary: Update a category
+      description: Changes the name, the icon and the parent; without `parentId` it becomes top-level. The type can't change.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: categoryId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the category
+        - $ref: '#/components/parameters/ConflictCheck'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+      x-position: 40
+      responses:
+        '200':
+          description: Category updated
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Category updated
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: 'Someone changed it after the `lastModified` you sent. Nothing was saved; the answer is the stored one. Only with `X-Sync-Conflict-Check: 1`.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+
+    delete:
+      tags: ["11 Categories"]
+      summary: Delete a category
+      description: Its lists or notes stay, without a category. Its subcategories become top-level.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: categoryId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the category
+      x-position: 60
+      responses:
+        '202':
+          description: Category deleted
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Category deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /categories/{categoryId}/reorder:
+    post:
+      tags: ["11 Categories"]
+      summary: Reorder categories
+      description: Moves the category to `toIndex` among those of its type. `fromIndex` is not used.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: categoryId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryReorderRequest'
+      x-position: 50
+      responses:
+        '200':
+          description: Category reordered
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Category reordered
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  # 12 Tags
+  /tags:
+    get:
+      tags: ["12 Tags"]
+      summary: List tags
+      description: Returns the tags of the authenticated user, and those of other members on tasks of shared lists (`isShared`). Tasks and notes use the same tags.
+      security:
+        - bearerAuth: []
+      x-position: 10
+      responses:
+        '200':
+          description: List of tags
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Tag'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    post:
+      tags: ["12 Tags"]
+      summary: Create a tag
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TagRequest'
+      x-position: 20
+      responses:
+        '200':
+          description: Created tag
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tag'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /tags/{tagId}:
+    get:
+      tags: ["12 Tags"]
+      summary: Get tag by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: tagId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the tag
+      x-position: 30
+      responses:
+        '200':
+          description: The tag
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tag'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    put:
+      tags: ["12 Tags"]
+      summary: Update a tag
+      description: Changes the name and the color. `id` in the body must be the ID in the path.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: tagId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the tag
+        - $ref: '#/components/parameters/ConflictCheck'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Tag'
+      x-position: 40
+      responses:
+        '200':
+          description: Tag updated
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Tag updated
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: 'Someone changed it after the `lastModified` you sent. Nothing was saved; the answer is the stored one. Only with `X-Sync-Conflict-Check: 1`.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tag'
+
+    delete:
+      tags: ["12 Tags"]
+      summary: Delete a tag
+      description: Deletes the tag and takes it off every task and note.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: tagId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the tag
+      x-position: 50
+      responses:
+        '202':
+          description: Tag deleted
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Tag deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  # 13 Templates
+  /templates:
+    get:
+      tags: ["13 Templates"]
+      summary: List templates
+      description: Returns the common templates of TaskMe and those of the authenticated user (`isOwner`).
+      security:
+        - bearerAuth: []
+      x-position: 10
+      responses:
+        '200':
+          description: List of templates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Template'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    post:
+      tags: ["13 Templates"]
+      summary: Create a template
+      description: Lists made from the template give each task its fields (`attributesV2`).
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateRequest'
+      x-position: 20
+      responses:
+        '200':
+          description: Created template
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Template'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /templates/{templateId}:
+    get:
+      tags: ["13 Templates"]
+      summary: Get template by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the template
+      x-position: 30
+      responses:
+        '200':
+          description: The template
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Template'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    put:
+      tags: ["13 Templates"]
+      summary: Update a template
+      description: 'Updates a template of your own; another one stays as it is. It replaces the whole template: send back everything GET gave, with your changes. A field you leave out is emptied, except `icon`, `layout` and, when `pictures` is left out, `category`, `videoUrl` and `pictures`. The template is the one with the `id` in the body.'
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the template
+        - $ref: '#/components/parameters/ConflictCheck'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Template'
+      x-position: 40
+      responses:
+        '200':
+          description: Template updated
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Template updated
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: 'Someone changed it after the `lastModified` you sent. Nothing was saved; the answer is the stored one. Only with `X-Sync-Conflict-Check: 1`.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Template'
+
+    delete:
+      tags: ["13 Templates"]
+      summary: Delete a template
+      description: Deletes a template of your own. Lists made from it keep their fields.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the template
+      x-position: 50
+      responses:
+        '202':
+          description: Template deleted
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Template deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /templates/{templateId}/pictures:
+    post:
+      tags: ["13 Templates"]
+      summary: Upload a template picture
+      description: Saves a picture for a template of your own. It shows once `pictures` of the template lists its address.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the template
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  description: PNG, JPEG or WebP, at most 5 MB
+                  format: binary
+              required:
+                - file
+      x-position: 60
+      responses:
+        '200':
+          description: The address of the picture
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedPicture'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  # 14 Files
+  /{place}/{placeId}/storage/files:
+    get:
+      tags: ["14 Files"]
+      summary: List files
+      description: Returns the files of a list, task, note or comment. The files of a list, its tasks and their comments are in the Google Drive or Dropbox of the owner of the list; those of a note are in yours.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: place
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [lists, tasks, notes, comments]
+          description: What the files belong to
+        - name: placeId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the list, task, note or comment
+        - name: path
+          in: query
+          schema:
+            type: string
+          description: A subfolder
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 10
+            maximum: 500
+            default: 100
+          description: Number of files per page
+        - name: pageToken
+          in: query
+          schema:
+            type: string
+          description: '`nextPageToken` of the page before'
+      x-position: 10
+      responses:
+        '200':
+          description: One page of files and folders
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '502':
+          $ref: '#/components/responses/StorageFailed'
+
+  /{place}/{placeId}/storage/upload:
+    post:
+      tags: ["14 Files"]
+      summary: Upload a file
+      description: It needs the edit permission in the list; anyone who may comment may add a file to a comment.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: place
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [lists, tasks, notes, comments]
+          description: What the files belong to
+        - name: placeId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the list, task, note or comment
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  description: The file, with its file name
+                  format: binary
+              required:
+                - file
+      x-position: 20
+      responses:
+        '200':
+          description: The ID of the file
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  fileId:
+                    type: string
+                required:
+                  - fileId
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '502':
+          $ref: '#/components/responses/StorageFailed'
+
+  /{place}/{placeId}/storage/folders:
+    post:
+      tags: ["14 Files"]
+      summary: Create a folder
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: place
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [lists, tasks, notes, comments]
+          description: What the files belong to
+        - name: placeId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the list, task, note or comment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateFolderRequest'
+      x-position: 30
+      responses:
+        '200':
+          description: The ID of the folder
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  folderId:
+                    type: string
+                required:
+                  - folderId
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '502':
+          $ref: '#/components/responses/StorageFailed'
+
+  /{place}/{placeId}/storage/files/{fileId}/link:
+    get:
+      tags: ["14 Files"]
+      summary: Get a download link
+      description: When the storage has no such links, `url` is a path of this API without the host, `api/.../content`, which needs the token.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: place
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [lists, tasks, notes, comments]
+          description: What the files belong to
+        - name: placeId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the list, task, note or comment
+        - name: fileId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the file, from the list of files
+      x-position: 40
+      responses:
+        '200':
+          description: A link that works for a short time
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Url'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '502':
+          $ref: '#/components/responses/StorageFailed'
+
+  /{place}/{placeId}/storage/files/{fileId}/content:
+    get:
+      tags: ["14 Files"]
+      summary: Download a file
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: place
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [lists, tasks, notes, comments]
+          description: What the files belong to
+        - name: placeId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the list, task, note or comment
+        - name: fileId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the file, from the list of files
+      x-position: 50
+      responses:
+        '200':
+          description: The file
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '502':
+          $ref: '#/components/responses/StorageFailed'
+
+  /{place}/{placeId}/storage/files/{fileId}/preview:
+    get:
+      tags: ["14 Files"]
+      summary: Get a preview link
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: place
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [lists, tasks, notes, comments]
+          description: What the files belong to
+        - name: placeId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the list, task, note or comment
+        - name: fileId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the file, from the list of files
+      x-position: 60
+      responses:
+        '200':
+          description: A page of the storage that shows the file
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Url'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '502':
+          $ref: '#/components/responses/StorageFailed'
+
+  /{place}/{placeId}/storage/files/{fileId}/thumbnail:
+    get:
+      tags: ["14 Files"]
+      summary: Get a thumbnail
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: place
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [lists, tasks, notes, comments]
+          description: What the files belong to
+        - name: placeId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the list, task, note or comment
+        - name: fileId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the file, from the list of files
+        - name: size
+          in: query
+          schema:
+            type: string
+            enum: [SMALL, MEDIUM, LARGE]
+            default: MEDIUM
+          description: Size of the thumbnail
+      x-position: 70
+      responses:
+        '200':
+          description: 'The picture, or JSON with its address. The header `X-Thumbnail-Type` says which: `content` or `url`.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    enum: [url]
+                  url:
+                    type: string
+                required:
+                  - type
+                  - url
+            image/*:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: No such file here, or it has no thumbnail
+        '502':
+          $ref: '#/components/responses/StorageFailed'
+
+  /{place}/{placeId}/storage/files/{fileId}/rename:
+    post:
+      tags: ["14 Files"]
+      summary: Rename a file
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: place
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [lists, tasks, notes, comments]
+          description: What the files belong to
+        - name: placeId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the list, task, note or comment
+        - name: fileId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the file, from the list of files
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RenameRequest'
+      x-position: 80
+      responses:
+        '200':
+          description: File renamed
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '502':
+          $ref: '#/components/responses/StorageFailed'
+
+  /{place}/{placeId}/storage/files/{fileId}:
+    delete:
+      tags: ["14 Files"]
+      summary: Delete a file
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: place
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [lists, tasks, notes, comments]
+          description: What the files belong to
+        - name: placeId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the list, task, note or comment
+        - name: fileId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the file, from the list of files
+      x-position: 90
+      responses:
+        '204':
+          description: File deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '502':
+          $ref: '#/components/responses/StorageFailed'
+
+  /integrations/providers:
+    get:
+      tags: ["14 Files"]
+      summary: List storage providers
+      description: Says which storage the authenticated user has connected. Connecting one is done in the app.
+      security:
+        - bearerAuth: []
+      x-position: 100
+      responses:
+        '200':
+          description: List of providers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Provider'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  # 15 Profile
+  /profile:
+    get:
+      tags: ["15 Profile"]
+      summary: Get your profile
+      description: Returns the account the token belongs to.
+      security:
+        - bearerAuth: []
+      x-position: 10
+      responses:
+        '200':
+          description: The profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /profile/view:
+    get:
+      tags: ["15 Profile"]
+      summary: Get view settings
+      description: How the authenticated user sees tasks in the apps.
+      security:
+        - bearerAuth: []
+      x-position: 20
+      responses:
+        '200':
+          description: The view settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ViewSettings'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    put:
+      tags: ["15 Profile"]
+      summary: Update view settings
+      description: 'Replaces all view settings: a field you leave out gets its default.'
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ViewSettings'
+      x-position: 30
+      responses:
+        '200':
+          description: The settings as saved, without lists the user is not in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ViewSettings'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  # 16 Activity log
+  /activity-logs/{parentId}:
+    get:
+      tags: ["16 Activity log"]
+      summary: Get the activity of a list
+      description: What happened to the list and its tasks. Only for members of the list, and only while its activity log is on.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: parentId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the list
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          description: Page number (1-based)
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 10
+          description: Number of entries per page
+      x-position: 10
+      responses:
+        '200':
+          description: List of entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ActivityLog'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /activity-logs/entity/{entityId}:
+    get:
+      tags: ["16 Activity log"]
+      summary: Get the activity of a task or list
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: entityId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the task or list
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          description: Page number (1-based)
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 10
+          description: Number of entries per page
+      x-position: 20
+      responses:
+        '200':
+          description: List of entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ActivityLog'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /activity-log-settings:
+    post:
+      tags: ["16 Activity log"]
+      summary: Turn an activity log on or off
+      description: For admins of the list.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivityLogSettingsRequest'
+      x-position: 30
+      responses:
+        '200':
+          description: Activity log settings updated
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Activity log settings updated
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  # 17 Sync
+  /sync:
+    post:
+      tags: ["17 Sync"]
+      summary: Get what changed
+      description: 'Returns everything the authenticated user can see, or only what changed since the last call: send back the versions it gave. It changes nothing, so a read-only token may use it. With `{"protocol": 2}` it brings everything.'
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SyncRequest'
+      x-position: 10
+      responses:
+        '200':
+          description: What differs from the versions sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
 components:
   securitySchemes:
@@ -850,20 +3554,65 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: JWT token obtained from authentication endpoint
+      description: An API token from Developer settings (API), or the token of an app connected with OAuth
+
+  parameters:
+    ConflictCheck:
+      name: X-Sync-Conflict-Check
+      in: header
+      required: false
+      schema:
+        type: string
+        enum: ['1']
+      description: With `1`, the update is refused with 409 when the stored item has a later `lastModified` than the one you send. Without it, your update replaces what is stored.
+    TimeZone:
+      name: timeZone
+      in: query
+      required: false
+      schema:
+        type: string
+        default: UTC
+        example: Europe/Kyiv
+      description: The time zone whose days are used, as an IANA name. An unknown name is answered with 400.
 
   responses:
     Unauthorized:
       description: Invalid or missing authentication token
+      content:
+        text/plain:
+          schema:
+            type: string
+            example: Access token invalid or expired
+    Forbidden:
+      description: The token may only read and this makes a change, or the account is suspended
+      content:
+        text/plain:
+          schema:
+            type: string
+            example: This token may only read
     BadRequest:
-      description: Invalid request payload or parameters
+      description: Invalid request payload or parameters, an ID that was not found, or not enough permission
+      content:
+        text/plain:
+          schema:
+            type: string
+            example: No task list with ID
     NotFound:
-      description: Resource not found
+      description: No such file here
+      content:
+        text/plain:
+          schema:
+            type: string
+            example: No such file here
+    StorageFailed:
+      description: Google Drive or Dropbox did not answer as expected
+      content:
+        text/plain:
+          schema:
+            type: string
+            example: The file storage did not answer as expected. Please try again
 
   schemas:
-    # ────────────────────────────────────────────────────────────────
-    # All schemas remain completely unchanged from your original version
-    # ────────────────────────────────────────────────────────────────
     Task:
       type: object
       description: A task in a task list
@@ -871,18 +3620,45 @@ components:
         id:
           type: string
           nullable: true
+          description: Given by the server
           example: task_123abc
         listId:
           type: string
         parentId:
           type: string
           nullable: true
+          description: ID of the task it is a subtask of
+        lastCompletionId:
+          type: string
+          nullable: true
+          description: ID of the last completion
+          readOnly: true
+        completedDate:
+          type: string
+          format: date-time
+          nullable: true
+          description: When it was completed; none while it is open
+          readOnly: true
+        completedById:
+          type: string
+          nullable: true
+          description: ID of the user who completed it; none while it is open
+          readOnly: true
         label:
           type: string
           example: Buy groceries
         isCompleted:
           type: boolean
           default: false
+          readOnly: true
+        isApproved:
+          type: boolean
+          default: false
+          readOnly: true
+        isDiscarded:
+          type: boolean
+          default: false
+          readOnly: true
         isStarred:
           type: boolean
           default: false
@@ -891,26 +3667,104 @@ components:
           nullable: true
         priority:
           $ref: '#/components/schemas/Priority'
-        dueDate:
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tag'
+          default: []
+        assignees:
+          type: array
+          items:
+            $ref: '#/components/schemas/Member'
+          default: []
+          description: Members of the list who should do it
+        discardReason:
           type: string
-          format: date-time
           nullable: true
+          description: Why an admin discarded the completion
+          readOnly: true
+        completedCount:
+          type: integer
+          description: Number of completions
+          default: 0
+          readOnly: true
+        waitingApproveCount:
+          type: integer
+          description: Completions waiting for approval
+          default: 0
+          readOnly: true
+        approvedCount:
+          type: integer
+          default: 0
+          readOnly: true
+        discardedCount:
+          type: integer
+          default: 0
+          readOnly: true
+        commentCount:
+          type: integer
+          default: 0
+          readOnly: true
+        fileCount:
+          type: integer
+          description: Number of files. An update stores what you send, so send back what you got.
+          default: 0
+        ordinal:
+          type: integer
+          description: Place in the list
+          default: -1
+          readOnly: true
+        attributeDefinitions:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/AttributeDefinition'
+          nullable: true
+          description: Custom fields of this task only, by their key. The fields of all tasks of a list are `attributesV2` of its template.
+        attributes:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/AttributeValue'
+          nullable: true
+          description: Values of the custom fields, by the key of the field
         reminderDate:
           type: string
           format: date-time
           nullable: true
-        repeatDetails:
-          $ref: '#/components/schemas/RepeatDetails'
+        dueDate:
+          type: string
+          format: date-time
           nullable: true
+        reminderFired:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the reminder was sent
+          readOnly: true
+        repeatDetails:
+          allOf:
+            - $ref: '#/components/schemas/RepeatDetails'
+          nullable: true
+        seriesId:
+          type: string
+          nullable: true
+          description: ID of the first task of a repeating chain. Can be set only when the task is created.
+        sectionId:
+          type: string
+          nullable: true
+          description: ID of a section in the `layout` of the list. In an update, leave it out to keep the section, and send an empty string to take the task out of it.
         subtasks:
           type: array
           items:
             $ref: '#/components/schemas/Task'
+          default: []
+          description: 'Always empty: subtasks are tasks of the list with `parentId`'
+          readOnly: true
         dateCreated:
           type: string
           format: date-time
         lastModified:
           type: string
+          description: When it was last changed, by the clock of who changed it
           format: date-time
       required:
         - listId
@@ -930,6 +3784,7 @@ components:
           $ref: '#/components/schemas/RepeatInterval'
         frequency:
           type: integer
+          description: Number of intervals, such as 2 for every 2 days
           default: 1
         daysOfWeek:
           type: array
@@ -943,11 +3798,264 @@ components:
           nullable: true
         occurrences:
           type: integer
+          description: Ends after this many
           nullable: true
+      required:
+        - interval
 
     RepeatInterval:
       type: string
       enum: [DAY, WEEK, MONTH, YEAR]
+
+    AttributeValue:
+      description: Value of a custom field. `type` says which kind; it goes with the type of the field, such as `doubleValue` for NUMBER and `optionValue` for OPTION_SINGLE.
+      oneOf:
+        - $ref: '#/components/schemas/StringValue'
+        - $ref: '#/components/schemas/IntValue'
+        - $ref: '#/components/schemas/DoubleValue'
+        - $ref: '#/components/schemas/BoolValue'
+        - $ref: '#/components/schemas/DateValue'
+        - $ref: '#/components/schemas/OptionValue'
+        - $ref: '#/components/schemas/MultiOptionValue'
+        - $ref: '#/components/schemas/ListValue'
+        - $ref: '#/components/schemas/SourceContextValue'
+      discriminator:
+        propertyName: type
+        mapping:
+          stringValue: '#/components/schemas/StringValue'
+          intValue: '#/components/schemas/IntValue'
+          doubleValue: '#/components/schemas/DoubleValue'
+          boolValue: '#/components/schemas/BoolValue'
+          dateValue: '#/components/schemas/DateValue'
+          optionValue: '#/components/schemas/OptionValue'
+          multiOptionValue: '#/components/schemas/MultiOptionValue'
+          listValue: '#/components/schemas/ListValue'
+          sourceContextValue: '#/components/schemas/SourceContextValue'
+
+    StringValue:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [stringValue]
+        value:
+          type: string
+      required:
+        - type
+        - value
+
+    IntValue:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [intValue]
+        value:
+          type: integer
+      required:
+        - type
+        - value
+
+    DoubleValue:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [doubleValue]
+        value:
+          type: number
+          format: double
+      required:
+        - type
+        - value
+
+    BoolValue:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [boolValue]
+        value:
+          type: boolean
+      required:
+        - type
+        - value
+
+    DateValue:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [dateValue]
+        value:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+        - type
+
+    OptionValue:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [optionValue]
+        value:
+          type: string
+          description: One of the `options` of the field
+      required:
+        - type
+        - value
+
+    MultiOptionValue:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [multiOptionValue]
+        values:
+          type: array
+          items:
+            type: string
+      required:
+        - type
+        - values
+
+    ListValue:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [listValue]
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties:
+              $ref: '#/components/schemas/AttributeValue'
+      required:
+        - type
+        - items
+
+    SourceContextValue:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [sourceContextValue]
+        value:
+          type: array
+          items:
+            $ref: '#/components/schemas/SourceContext'
+      required:
+        - type
+        - value
+
+    SourceContext:
+      type: object
+      description: A place in source code, from the JetBrains plugin
+      properties:
+        path:
+          type: string
+        linePosition:
+          type: integer
+        selectionStart:
+          type: integer
+        selectionEnd:
+          type: integer
+        branchName:
+          type: string
+          nullable: true
+        projectName:
+          type: string
+          default: Unknown
+      required:
+        - path
+        - linePosition
+        - selectionStart
+        - selectionEnd
+
+    AttributeType:
+      type: string
+      enum: [TEXT, LONG_TEXT, NUMBER, BOOLEAN, PROGRESS, OPTION_SINGLE, OPTION_MULTI, DATE, RATING, RANGE, COLLECTION, ATTACHMENT]
+
+    AttributeDefinition:
+      type: object
+      description: A custom field
+      properties:
+        key:
+          type: string
+          description: The same as its key in the map; the apps use a random UUID
+        type:
+          $ref: '#/components/schemas/AttributeType'
+        label:
+          type: string
+          example: Amount
+        labelTranslations:
+          type: object
+          additionalProperties:
+            type: string
+          description: The label by language code
+          default: {}
+        required:
+          type: boolean
+          default: false
+        showOnTaskCard:
+          type: boolean
+          default: true
+        showOnTaskCreation:
+          type: boolean
+          default: false
+        default:
+          allOf:
+            - $ref: '#/components/schemas/AttributeValue'
+          nullable: true
+        options:
+          type: array
+          items:
+            type: string
+          default: []
+          description: The choices of OPTION_SINGLE and OPTION_MULTI
+        optionsTranslations:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          description: The choices by language code
+          default: {}
+        min:
+          type: number
+          nullable: true
+        max:
+          type: number
+          nullable: true
+        step:
+          type: number
+          nullable: true
+        order:
+          type: integer
+          description: Place among the fields
+          nullable: true
+        itemSchema:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/AttributeDefinition'
+          nullable: true
+          description: Fields of one item of a COLLECTION
+        total:
+          type: string
+          nullable: true
+          description: 'How a number adds up in the list: SUM, AVG, MIN or MAX'
+        unit:
+          type: string
+          nullable: true
+          description: Unit of a number
+          example: km
+      required:
+        - key
+        - type
+        - label
 
     MoveTaskRequest:
       type: object
@@ -976,6 +4084,21 @@ components:
         - toIndex
         - lastModified
 
+    TaskOrder:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: string
+          description: IDs of the tasks in their new order
+        lastModified:
+          type: string
+          format: date-time
+      required:
+        - ids
+        - lastModified
+
     TaskTagRequest:
       type: object
       properties:
@@ -992,13 +4115,29 @@ components:
         categoryId:
           type: string
           nullable: true
+          description: ID of a category of notes
         title:
           type: string
         content:
           type: string
         color:
-          type: string
+          allOf:
+            - $ref: '#/components/schemas/Color'
           nullable: true
+        attributes:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/AttributeValue'
+          nullable: true
+          description: Extra values, by a key of your choice
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tag'
+          default: []
+        commentCount:
+          type: integer
+          default: 0
         dateCreated:
           type: string
           format: date-time
@@ -1018,13 +4157,26 @@ components:
         categoryId:
           type: string
           nullable: true
+          description: ID of a category of notes
         title:
           type: string
         content:
           type: string
         color:
-          type: string
+          allOf:
+            - $ref: '#/components/schemas/Color'
           nullable: true
+        attributes:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/AttributeValue'
+          nullable: true
+          description: Extra values, by a key of your choice
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tag'
+          default: []
         dateCreated:
           type: string
           format: date-time
@@ -1044,27 +4196,88 @@ components:
           type: string
         ownerId:
           type: string
+        categoryId:
+          type: string
+          nullable: true
+          description: ID of a category of lists of the owner
+        storageProviderId:
+          type: string
+          nullable: true
+          description: Storage that keeps its files, `google-drive` or `dropbox`; none is the default one of the owner
         title:
           type: string
         color:
-          type: string
+          allOf:
+            - $ref: '#/components/schemas/Color'
           nullable: true
         icon:
-          type: string
+          allOf:
+            - $ref: '#/components/schemas/Icon'
           nullable: true
         description:
           type: string
           nullable: true
+        showIndexNumbers:
+          type: boolean
+          default: false
         isDefault:
           type: boolean
           default: false
+          description: The default list can't be deleted or shared
+          readOnly: true
         isShared:
           type: boolean
           default: false
+          readOnly: true
+        isOwner:
+          type: boolean
+          default: false
+          description: Whether it is your own
+          readOnly: true
+        isTaskApprovalRequired:
+          type: boolean
+          default: false
+          description: Completions of people who are not admins wait for approval
+        isNotificationsMuted:
+          type: boolean
+          description: An update needs it, but doesn't change it
+        isActivityLogEnabled:
+          type: boolean
+          description: An update needs it, but doesn't change it
+        multiplePerformingMode:
+          type: boolean
+          default: false
+          description: Each member completes the tasks for themself
+        template:
+          $ref: '#/components/schemas/Template'
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/Member'
+          default: []
+          description: An update doesn't change them
+        taskProofMethods:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProofMethod'
+          nullable: true
+          description: Proofs asked for when a task is completed
+        permission:
+          allOf:
+            - $ref: '#/components/schemas/Permission'
+          description: What you may do in the list. An update needs it, but doesn't change it.
         sortType:
           $ref: '#/components/schemas/SortType'
         sortDirection:
           $ref: '#/components/schemas/SortDirection'
+        membersCount:
+          type: integer
+          default: 0
+          readOnly: true
+        pendingInvitationsCount:
+          type: integer
+          default: 0
+          readOnly: true
         dateCreated:
           type: string
           format: date-time
@@ -1072,10 +4285,23 @@ components:
         lastModified:
           type: string
           format: date-time
+        ordinal:
+          type: integer
+          description: Place among the lists
+          default: -1
+          readOnly: true
+        layout:
+          allOf:
+            - $ref: '#/components/schemas/ListLayout'
+          nullable: true
       required:
         - id
         - ownerId
         - title
+        - isNotificationsMuted
+        - isActivityLogEnabled
+        - template
+        - permission
         - lastModified
 
     TaskListRequest:
@@ -1083,35 +4309,124 @@ components:
       properties:
         templateId:
           type: string
+          description: ID of the template that gives the fields of its tasks
         categoryId:
           type: string
           nullable: true
-        title:
-          type: string
-        color:
+          description: ID of a category of lists
+        storageProviderId:
           type: string
           nullable: true
-        icon:
+          description: Storage that keeps its files, `google-drive` or `dropbox`
+        title:
           type: string
+          description: Not blank
+        color:
+          allOf:
+            - $ref: '#/components/schemas/Color'
+          nullable: true
+        icon:
+          allOf:
+            - $ref: '#/components/schemas/Icon'
           nullable: true
         description:
           type: string
           nullable: true
+        showIndexNumbers:
+          type: boolean
+          default: false
+        isTaskApprovalRequired:
+          type: boolean
+          default: false
+        multiplePerformingMode:
+          type: boolean
+          default: false
+        taskProofMethodIds:
+          type: array
+          items:
+            type: string
+          nullable: true
+          description: IDs of proof methods
         sortType:
-          $ref: '#/components/schemas/SortType'
+          allOf:
+            - $ref: '#/components/schemas/SortType'
+          description: Not used when a list is created
         sortDirection:
-          $ref: '#/components/schemas/SortDirection'
+          allOf:
+            - $ref: '#/components/schemas/SortDirection'
+          description: Not used when a list is created
         dateCreated:
           type: string
           format: date-time
         lastModified:
           type: string
           format: date-time
+        layout:
+          allOf:
+            - $ref: '#/components/schemas/ListLayout'
+          nullable: true
+          description: Without it, the layout of the template
       required:
         - templateId
         - title
         - dateCreated
         - lastModified
+
+    ListLayout:
+      type: object
+      description: How the list looks for everyone in it. The server keeps the object as the apps write it and doesn't check it, so keep keys you don't know.
+      additionalProperties: true
+      properties:
+        rows:
+          type: string
+          enum: [tasks, records]
+          default: tasks
+          description: 'records: things that happened, such as expenses, without a tick'
+        groupBy:
+          type: string
+          nullable: true
+          description: 'due, section, priority, people, tag, date:day, date:week, date:month, or field: with the key of a field; none is no groups'
+          example: section
+        period:
+          type: string
+          enum: [month, year, all]
+          nullable: true
+          description: What the totals cover
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/ListSection'
+          default: []
+          description: The sections of the list, in their order. A task is in one by its `sectionId`.
+        totals:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/FieldTotal'
+          default: {}
+          description: How number fields add up in this list, by the key of the field
+
+    ListSection:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Made by whoever adds the section, such as a UUID
+        name:
+          type: string
+      required:
+        - id
+        - name
+
+    FieldTotal:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum: [SUM, AVG, MIN, MAX]
+          nullable: true
+        unit:
+          type: string
+          nullable: true
 
     SortType:
       type: string
@@ -1123,9 +4438,1204 @@ components:
       enum: [ASCENDING, DESCENDING]
       default: ASCENDING
 
+    Color:
+      type: string
+      enum: [RED, ORANGE, YELLOW, GREEN, BLUE, PURPLE, PINK]
+
+    Icon:
+      type: string
+      enum: [BACKPACK, BOOK, BOOKMARK, BRUSH, CAKE, CALL, CAR, CELEBRATION, CLIPBOARD, FLIGHT, FOOD_BEVERAGE, FOOTBALL, FOREST, GROUP, HANDYMAN, HOME_REPAIR_SERVICE, LIGHT_BULB, MEDICAL_SERVICES, MUSIC_NOTE, PERSON, PETS, PIANO, RESTAURANT, SCISSORS, SHOPPING_CART, SMILE, WORK]
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        displayName:
+          type: string
+        profilePhotoUri:
+          type: string
+          nullable: true
+        isTemplate:
+          type: boolean
+          default: false
+          readOnly: true
+        isAdmin:
+          type: boolean
+          default: false
+          readOnly: true
+        templateType:
+          type: string
+          enum: [BASIC]
+          nullable: true
+          readOnly: true
+        messengerAccounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/MessengerAccount'
+          nullable: true
+      required:
+        - id
+        - email
+        - displayName
+
+    MessengerAccount:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [TELEGRAM, DISCORD]
+        username:
+          type: string
+        externalId:
+          type: string
+          nullable: true
+      required:
+        - type
+        - username
+
+    Permission:
+      type: object
+      description: What a member may do in a list
+      properties:
+        view:
+          type: boolean
+        perform:
+          type: boolean
+          description: May complete tasks
+        edit:
+          type: boolean
+          description: May add, change and delete tasks, and change the list
+        admin:
+          type: boolean
+          description: May also manage members, invitations and share links, and approve completions
+      required:
+        - view
+        - perform
+        - edit
+        - admin
+
+    Member:
+      type: object
+      description: A person in a list
+      properties:
+        id:
+          type: string
+          description: ID of the membership, not of the user
+        listId:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+        permission:
+          $ref: '#/components/schemas/Permission'
+        dateCreated:
+          type: string
+          format: date-time
+      required:
+        - id
+        - listId
+        - user
+        - permission
+        - dateCreated
+
+    InvitationRequest:
+      type: object
+      properties:
+        listId:
+          type: string
+          description: The same as in the path
+        email:
+          type: string
+        permission:
+          $ref: '#/components/schemas/Permission'
+        dateCreated:
+          type: string
+          format: date-time
+      required:
+        - listId
+        - email
+        - permission
+        - dateCreated
+
+    Invitation:
+      type: object
+      properties:
+        id:
+          type: string
+        listId:
+          type: string
+        listTitle:
+          type: string
+        ownerId:
+          type: string
+          description: ID of the user who sent it
+        ownerName:
+          type: string
+        email:
+          type: string
+        status:
+          type: string
+          enum: [Pending, Accepted, Revoked, Declined]
+        token:
+          type: string
+          description: Accepts or declines it
+        permission:
+          $ref: '#/components/schemas/Permission'
+        expiresAt:
+          type: string
+          format: date-time
+        dateCreated:
+          type: string
+          format: date-time
+        lastModified:
+          type: string
+          format: date-time
+      required:
+        - id
+        - listId
+        - listTitle
+        - ownerId
+        - ownerName
+        - email
+        - status
+        - token
+        - permission
+        - expiresAt
+        - dateCreated
+        - lastModified
+
+    ShareRequest:
+      type: object
+      properties:
+        listId:
+          type: string
+        title:
+          type: string
+        readonly:
+          type: boolean
+          description: Visitors only look
+        allowJoinList:
+          type: boolean
+          description: People with an account may join the list
+        dateExpiration:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'None: it works until it is deleted'
+      required:
+        - listId
+        - title
+        - readonly
+        - allowJoinList
+
+    Share:
+      type: object
+      properties:
+        id:
+          type: string
+        listId:
+          type: string
+        title:
+          type: string
+        url:
+          type: string
+          description: The link to give to people
+        readonly:
+          type: boolean
+          description: Visitors only look
+        allowJoinList:
+          type: boolean
+          description: People with an account may join the list
+        dateExpiration:
+          type: string
+          format: date-time
+          nullable: true
+        dateCreated:
+          type: string
+          format: date-time
+        lastModified:
+          type: string
+          format: date-time
+      required:
+        - id
+        - listId
+        - title
+        - url
+        - readonly
+        - allowJoinList
+        - dateCreated
+        - lastModified
+
+    TaskCompletion:
+      type: object
+      properties:
+        id:
+          type: string
+        listId:
+          type: string
+        taskId:
+          type: string
+        performer:
+          allOf:
+            - $ref: '#/components/schemas/User'
+          description: Who completed the task
+        proofs:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaskCompletionProof'
+        isApprovalRequired:
+          type: boolean
+        isApproved:
+          type: boolean
+        isDiscarded:
+          type: boolean
+        discardReason:
+          type: string
+          nullable: true
+        dateCreated:
+          type: string
+          description: When the task was completed
+          format: date-time
+        lastModified:
+          type: string
+          format: date-time
+      required:
+        - id
+        - listId
+        - taskId
+        - performer
+        - proofs
+        - isApprovalRequired
+        - isApproved
+        - isDiscarded
+        - dateCreated
+        - lastModified
+
+    TaskCompletionProof:
+      type: object
+      properties:
+        id:
+          type: string
+        methodId:
+          type: string
+        methodName:
+          type: string
+        data:
+          type: array
+          items:
+            type: integer
+            minimum: -128
+            maximum: 127
+          description: The bytes of the proof, as signed numbers. For photos they are the UTF-8 text of a JSON array with the addresses of the photos.
+        dateCreated:
+          type: string
+          format: date-time
+      required:
+        - id
+        - methodId
+        - methodName
+        - data
+        - dateCreated
+
+    TaskCompletionProofRequest:
+      type: object
+      properties:
+        completionId:
+          type: string
+          description: The same as in the path
+        methodId:
+          type: string
+          description: ID of a proof method
+        data:
+          type: string
+          description: The bytes of the proof in Base64
+          format: byte
+          example: W10=
+        dateCreated:
+          type: string
+          format: date-time
+      required:
+        - completionId
+        - methodId
+        - data
+        - dateCreated
+
+    ProofMethod:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          example: photo
+        dateCreated:
+          type: string
+          format: date-time
+        lastModified:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - dateCreated
+        - lastModified
+
+    CommentRequest:
+      type: object
+      properties:
+        parentId:
+          type: string
+          nullable: true
+          description: ID of the comment it answers, on the same target
+        content:
+          type: string
+        targetId:
+          type: string
+          description: ID of the list, task or note
+        targetType:
+          type: string
+          enum: [LIST, TASK, COMPLETION, NOTE]
+        dateCreated:
+          type: string
+          format: date-time
+        lastModified:
+          type: string
+          format: date-time
+      required:
+        - content
+        - targetId
+        - targetType
+        - dateCreated
+        - lastModified
+
+    Comment:
+      type: object
+      properties:
+        id:
+          type: string
+        parentId:
+          type: string
+          nullable: true
+          description: ID of the comment it answers
+        content:
+          type: string
+        author:
+          $ref: '#/components/schemas/User'
+        targetId:
+          type: string
+        targetType:
+          type: string
+          enum: [LIST, TASK, COMPLETION, NOTE]
+        isEdited:
+          type: boolean
+          default: false
+          readOnly: true
+        reactionsSummary:
+          type: object
+          additionalProperties:
+            type: integer
+          nullable: true
+          description: Number of reactions by emotion
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+          nullable: true
+        dateCreated:
+          type: string
+          format: date-time
+        lastModified:
+          type: string
+          format: date-time
+      required:
+        - id
+        - content
+        - author
+        - targetId
+        - targetType
+        - dateCreated
+        - lastModified
+
+    ReactionRequest:
+      type: object
+      properties:
+        commentId:
+          type: string
+          description: The same as in the path
+        emotion:
+          type: string
+        dateCreated:
+          type: string
+          format: date-time
+      required:
+        - commentId
+        - emotion
+        - dateCreated
+
+    Reaction:
+      type: object
+      properties:
+        id:
+          type: string
+        commentId:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+        emotion:
+          type: string
+        dateCreated:
+          type: string
+          format: date-time
+      required:
+        - id
+        - commentId
+        - user
+        - emotion
+        - dateCreated
+
+    CategoryRequest:
+      type: object
+      properties:
+        parentId:
+          type: string
+          nullable: true
+          description: ID of the top-level category it is in
+        type:
+          type: string
+          enum: [TASK, NOTE]
+          description: 'TASK: a category of lists; NOTE: of notes'
+        name:
+          type: string
+        icon:
+          allOf:
+            - $ref: '#/components/schemas/Icon'
+          nullable: true
+        dateCreated:
+          type: string
+          format: date-time
+        lastModified:
+          type: string
+          format: date-time
+      required:
+        - type
+        - name
+        - dateCreated
+        - lastModified
+
+    Category:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        parentId:
+          type: string
+          nullable: true
+          description: ID of the category it is in
+        type:
+          type: string
+          enum: [TASK, NOTE]
+          description: 'TASK: a category of lists; NOTE: of notes'
+        name:
+          type: string
+        icon:
+          allOf:
+            - $ref: '#/components/schemas/Icon'
+          nullable: true
+        ordinal:
+          type: integer
+          description: Place among the categories
+          default: -1
+        dateCreated:
+          type: string
+          format: date-time
+        lastModified:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - type
+        - name
+        - dateCreated
+        - lastModified
+
+    CategoryReorderRequest:
+      type: object
+      properties:
+        categoryType:
+          type: string
+          enum: [TASK, NOTE]
+        reorder:
+          $ref: '#/components/schemas/ReorderRequest'
+      required:
+        - categoryType
+        - reorder
+
+    TagRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        color:
+          allOf:
+            - $ref: '#/components/schemas/Color'
+          nullable: true
+        dateCreated:
+          type: string
+          format: date-time
+        lastModified:
+          type: string
+          format: date-time
+      required:
+        - name
+        - dateCreated
+        - lastModified
+
+    Tag:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        color:
+          allOf:
+            - $ref: '#/components/schemas/Color'
+          nullable: true
+        isShared:
+          type: boolean
+          description: It belongs to another member of a shared list
+        dateCreated:
+          type: string
+          format: date-time
+        lastModified:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - isShared
+        - dateCreated
+        - lastModified
+
+    TemplateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        attributesV2:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/AttributeDefinition'
+          description: The fields of each task, by their key
+        nameTranslations:
+          type: object
+          additionalProperties:
+            type: string
+          description: The name by language code
+          default: {}
+        descriptionTranslations:
+          type: object
+          additionalProperties:
+            type: string
+          nullable: true
+          description: The description by language code
+        icon:
+          type: string
+          nullable: true
+          description: Name of a picture, at most 32 characters
+          example: shopping
+        layout:
+          allOf:
+            - $ref: '#/components/schemas/ListLayout'
+          nullable: true
+          description: The layout a new list starts with
+        category:
+          type: string
+          nullable: true
+          description: home, work, software, learning, leisure or health; another word counts as none
+        videoUrl:
+          type: string
+          nullable: true
+          description: Address of a tutorial
+        dateCreated:
+          type: string
+          format: date-time
+      required:
+        - name
+        - attributesV2
+        - dateCreated
+
+    Template:
+      type: object
+      description: What a list is made from. Inside a list, `category`, `videoUrl` and `pictures` are left out.
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        nameTranslations:
+          type: object
+          additionalProperties:
+            type: string
+          description: The name by language code
+          default: {}
+        descriptionTranslations:
+          type: object
+          additionalProperties:
+            type: string
+          nullable: true
+          description: The description by language code
+        icon:
+          type: string
+          nullable: true
+          description: Name of a picture, at most 32 characters
+          example: shopping
+        attributes:
+          type: object
+          additionalProperties:
+            type: string
+          default: {}
+          description: Old form of the fields; use `attributesV2`
+        attributesV2:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/AttributeDefinition'
+          default: {}
+          description: The fields of each task, by their key
+        layout:
+          allOf:
+            - $ref: '#/components/schemas/ListLayout'
+          nullable: true
+          description: The layout a new list starts with
+        isOwner:
+          type: boolean
+          default: false
+          description: Whether it is your own
+          readOnly: true
+        category:
+          type: string
+          nullable: true
+          description: home, work, software, learning, leisure or health; another word counts as none
+        videoUrl:
+          type: string
+          nullable: true
+          description: Address of a tutorial
+        pictures:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplatePicture'
+          nullable: true
+          maxItems: 12
+        dateCreated:
+          type: string
+          format: date-time
+        lastModified:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - dateCreated
+        - lastModified
+
+    TemplatePicture:
+      type: object
+      properties:
+        url:
+          type: string
+          description: Address of an uploaded picture of this template
+        size:
+          type: string
+          enum: [COMPACT, WIDE]
+          default: COMPACT
+          description: COMPACT for phones, WIDE for tablets and computers
+        caption:
+          type: string
+          nullable: true
+        captionTranslations:
+          type: object
+          additionalProperties:
+            type: string
+          description: The caption by language code
+          default: {}
+      required:
+        - url
+
+    SavedPicture:
+      type: object
+      properties:
+        url:
+          type: string
+      required:
+        - url
+
+    FileList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StorageFile'
+        nextPageToken:
+          type: string
+          nullable: true
+          description: Gets the next page; none on the last one
+      required:
+        - items
+
+    StorageFile:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        isFolder:
+          type: boolean
+        sizeBytes:
+          type: integer
+          format: int64
+          nullable: true
+        mimeType:
+          type: string
+          nullable: true
+        modifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        webViewLink:
+          type: string
+          nullable: true
+        downloadUrl:
+          type: string
+          nullable: true
+        thumbnailUrl:
+          type: string
+          nullable: true
+      required:
+        - id
+        - name
+        - isFolder
+
+    CreateFolderRequest:
+      type: object
+      properties:
+        folderName:
+          type: string
+      required:
+        - folderName
+
+    RenameRequest:
+      type: object
+      properties:
+        newName:
+          type: string
+      required:
+        - newName
+
+    Url:
+      type: object
+      properties:
+        url:
+          type: string
+      required:
+        - url
+
+    Provider:
+      type: object
+      properties:
+        id:
+          type: string
+        displayName:
+          type: string
+        iconUrl:
+          type: string
+          nullable: true
+        type:
+          type: string
+          enum: [STORAGE, CALENDAR, EMAIL, TASK_MANAGEMENT]
+        connected:
+          type: boolean
+        isDefault:
+          type: boolean
+          default: false
+      required:
+        - id
+        - displayName
+        - type
+        - connected
+
+    Profile:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        emailVerified:
+          type: boolean
+        displayName:
+          type: string
+        profilePhotoUri:
+          type: string
+          nullable: true
+        messengerAccounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/MessengerAccount'
+          nullable: true
+        hasPassword:
+          type: boolean
+          default: true
+          description: False for accounts that sign in only with Google, Apple or GitHub
+      required:
+        - id
+        - email
+        - emailVerified
+        - displayName
+
+    ViewSettings:
+      type: object
+      properties:
+        view:
+          $ref: '#/components/schemas/TaskView'
+        sameOnAllDevices:
+          type: boolean
+          default: false
+        sections:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              $ref: '#/components/schemas/ViewSection'
+          default: {}
+          description: Order and visibility of the sections, by view (DAY, COLUMNS or TOGETHER). At most 20 in a view.
+        listViews:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/TaskView'
+          default: {}
+          description: The view a list opens in, by the ID of the list, when it differs from `view`
+        hiddenLists:
+          type: array
+          items:
+            type: string
+          default: []
+          uniqueItems: true
+          description: IDs of lists the dashboard doesn't show
+        planner:
+          type: object
+          nullable: true
+          additionalProperties: true
+          description: Settings of the daily planner, kept as the apps send them; at most 2000 characters
+
+    TaskView:
+      type: string
+      enum: [DAY, COLUMNS, TOGETHER]
+      default: DAY
+
+    ViewSection:
+      type: object
+      properties:
+        type:
+          type: string
+          description: Name of a section, at most 32 characters
+          example: OVERDUE
+        isVisible:
+          type: boolean
+          default: true
+      required:
+        - type
+
+    ActivityLog:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+          description: Who did it
+        entityId:
+          type: string
+        parentId:
+          type: string
+          nullable: true
+          description: ID of the list
+        entityType:
+          type: string
+          enum: [TASK_LIST, TASK]
+        actionType:
+          type: string
+          enum: [CREATED, UPDATED, DELETED]
+        userName:
+          type: string
+        userPhotoUri:
+          type: string
+          nullable: true
+        details:
+          allOf:
+            - $ref: '#/components/schemas/ActivityLogDetails'
+          nullable: true
+        dateCreated:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - entityId
+        - entityType
+        - actionType
+        - userName
+        - dateCreated
+
+    ActivityLogDetails:
+      oneOf:
+        - $ref: '#/components/schemas/TaskDetails'
+        - $ref: '#/components/schemas/TaskListDetails'
+      discriminator:
+        propertyName: type
+        mapping:
+          TaskDetails: '#/components/schemas/TaskDetails'
+          TaskListDetails: '#/components/schemas/TaskListDetails'
+
+    TaskDetails:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [TaskDetails]
+        label:
+          type: string
+        diff:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldChange'
+          nullable: true
+      required:
+        - type
+        - label
+
+    TaskListDetails:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [TaskListDetails]
+        title:
+          type: string
+        diff:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldChange'
+          nullable: true
+      required:
+        - type
+        - title
+
+    FieldChange:
+      type: object
+      properties:
+        field:
+          type: string
+        oldValue:
+          type: string
+          nullable: true
+        newValue:
+          type: string
+          nullable: true
+      required:
+        - field
+
+    ActivityLogSettingsRequest:
+      type: object
+      properties:
+        entityId:
+          type: string
+          description: ID of the list
+        entityType:
+          type: string
+          enum: [TASK_LIST, TASK]
+        enabled:
+          type: boolean
+      required:
+        - entityId
+        - entityType
+        - enabled
+
+    SyncRequest:
+      type: object
+      description: The versions you have. What is missing here is sent in full.
+      properties:
+        categories:
+          type: string
+          nullable: true
+          description: Version of the categories you have, from the answer before
+        tags:
+          type: string
+          nullable: true
+          description: Version of the tags you have, from the answer before
+        templates:
+          type: string
+          nullable: true
+          description: Version of the templates you have, from the answer before
+        proofMethods:
+          type: string
+          nullable: true
+          description: Version of the proof methods you have, from the answer before
+        lists:
+          type: object
+          additionalProperties:
+            type: string
+          default: {}
+          description: Versions of the lists you have, by the ID of the list
+        protocol:
+          type: integer
+          description: 2 also brings notes, and lists task by task. Use 2.
+          default: 1
+        notes:
+          type: string
+          nullable: true
+          description: 'Protocol 2: version of the notes you have, from the answer before'
+        taskVersions:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties:
+              type: string
+          default: {}
+          description: 'Protocol 2: versions of the tasks you have, by the ID of the list, then of the task. A list named here comes with only its changed tasks.'
+
+    SyncResponse:
+      type: object
+      description: Only what differs. A collection that is left out did not change.
+      properties:
+        categories:
+          type: object
+          nullable: true
+          properties:
+            version:
+              type: string
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/Category'
+          required:
+            - version
+            - items
+        tags:
+          type: object
+          nullable: true
+          properties:
+            version:
+              type: string
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/Tag'
+          required:
+            - version
+            - items
+        templates:
+          type: object
+          nullable: true
+          properties:
+            version:
+              type: string
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/Template'
+          required:
+            - version
+            - items
+        proofMethods:
+          type: object
+          nullable: true
+          properties:
+            version:
+              type: string
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/ProofMethod'
+          required:
+            - version
+            - items
+        listIds:
+          type: array
+          items:
+            type: string
+          description: Every list the user can see now. Forget those that are not here.
+        lists:
+          type: array
+          items:
+            $ref: '#/components/schemas/SyncList'
+          description: The lists that changed
+        notes:
+          type: object
+          nullable: true
+          properties:
+            version:
+              type: string
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/Note'
+          required:
+            - version
+            - items
+      required:
+        - listIds
+        - lists
+
+    SyncList:
+      type: object
+      properties:
+        version:
+          type: string
+          description: Version of the list with all its tasks
+        list:
+          $ref: '#/components/schemas/TaskList'
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Task'
+          description: All tasks, or only the changed ones when `partial`
+        taskVersions:
+          type: object
+          additionalProperties:
+            type: string
+          nullable: true
+          description: 'Protocol 2: versions of these tasks, by ID'
+        partial:
+          type: boolean
+          description: 'Protocol 2: `tasks` has only the tasks that changed'
+          nullable: true
+        taskIds:
+          type: array
+          items:
+            type: string
+          nullable: true
+          description: 'When `partial`: every task of the list. Forget those that are not here.'
+      required:
+        - version
+        - list
+        - tasks
+
     Notification:
       type: object
-      description: Base polymorphic notification (discriminated by type field derived from @SerialName)
+      description: A notification. `type` says which kind, and which other fields it has.
       discriminator:
         propertyName: type
         mapping:
@@ -1354,6 +5864,7 @@ components:
           nullable: true
         entityType:
           type: string
+          enum: [TASK_LIST, TASK]
         entityTitle:
           type: string
         parentTitle:
@@ -1361,6 +5872,7 @@ components:
           nullable: true
         action:
           type: string
+          enum: [CREATED, UPDATED, DELETED]
         performedByUserId:
           type: string
           nullable: true
@@ -1373,6 +5885,7 @@ components:
         - entityId
         - entityType
         - entityTitle
+        - action
         - userName
 
     MuteNotificationsRequest:
@@ -1380,10 +5893,12 @@ components:
       properties:
         memberId:
           type: string
+          description: ID of your membership in the list
         entityId:
           type: string
         entityType:
           type: string
+          enum: [TASK_LIST, TASK]
         mute:
           type: boolean
       required:
@@ -1444,7 +5959,8 @@ components:
           type: string
         targetType:
           type: string
-          description: Type of entity the comment belongs to (e.g., TASK)
+          enum: [LIST, TASK, COMPLETION, NOTE]
+          description: Type of entity the comment belongs to
         authorEmail:
           type: string
         authorName:

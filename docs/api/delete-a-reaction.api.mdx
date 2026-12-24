@@ -1,0 +1,71 @@
+---
+id: delete-a-reaction
+title: "Delete a reaction"
+description: "Takes back a reaction of your own."
+sidebar_label: "Delete a reaction"
+hide_title: true
+hide_table_of_contents: true
+api: eJy1Vn9v2zYQ/SoH/bPWcGwnK4rUGAZkSQZkWNcicdFtbQDT0tniIpEaSSXxDH/3vSPlH02aYViwIIBl+nT37vHe3a2yoBY+G3/KRsd0auuaTfDZdT8r2OdON0Fbk42zibphTzOV35AixyqXc7JzWtrWkb0zg6yfec5bp8MS3lbZjJVjd9KGEl+v1/DYKKdqDux8NDD4As95inlRwIGWUI3CK/3M8Z+tdlxk4+BahvO85Fpl41UWlo286IPTZpGtH0K9OBNcoWTqXMNkG20D/f8It/GdSbL3B431Otkcj8S/b6zx7MXl0ehIPr50dLlhteAKLAnA3JogCQgKvg/DplKCefUkun7G96puKv6avzX++tmr0ehx7AtzqypdkLDAPlCjlpVVBVlHu1vrkzKEdEOpAt0pT8YGmtvWFH0xlG9sbLsoqWFXa+/F9zOT+MVSUP6GKg1UdzqUALBN5PDpRIAnIjALUihBxNe5imwEe8PPhnWS5+x98kV6F5Pvm1hEG4TfPkY4QaWk92q1JGuqpRROAW4LMKs9jkVqivJSmQVHaqW6VJ6D6kCw8K1v2BTPL5GJxPsKmIh/LZbwLdeYFHvDkPZ+ZfczZN6yVLjUPMqktFBQliou6ydxjbNhp0Q/XG3lvh5u9ILTnSzXsY+4202XaF0FB2UIjR8Ph1ILNQ8aZ4eq0dlDLb53tmhT0ScfUYqbtnQljCQB7jenLUESJOuUL9+TEU7Sw4/W1QpEZz99nDyKfGLo5P1Fx+Xc2ZrO+JYrCyUASghg3tMLmLzcXmiyRe+AqlTToFsZwzmEmur8XUQnt6DN3EaYOqRbE0G8VUYtWKiUwI/wXJ5fTSKiuShBbEUKWylBy/KMD6iW04eedxKJQi9oUdmZqoBeubxEkUtJ2qpSM+tgdsvJW73DgSSqzsXgs/lser2JpDjo9egK5Sp57jhC+5hKhtbpv+IrY/oh0kzfRYPvpwP6zbZRDShMFgCS+FsmNByY9XpPMdzrDeikCxOpjHUtlE+luKfkc7wVK156VoyQxOYHidfI1U5z/eTMR1p214R8vchRnEASXs8qTgH3M+2oOFPgGUwgRbq4ekfHr0eHktOHyWkfggbDwggGw+uDw6ODo1eT0ZvxaIT/3zsivFA4LeDmFFkg/jTCmVbKh7e2wO3JkYxjz9W8i3peN2FJ+KkqvNzDSXqOKG2LK6MoYMmi4nkgOesq0vg7dgO6MHHgx7HQp6lpq2oq5kKPx2AQ2BWr2w1lyT/8dAg+NALZwwU6U87R5q60YEoHrgXTpXQ/DefpDvArxgvyIMOMyYK7fZhksMBUwS2EpGtO5Rr5UVUl+HWIq8qAPqLzk7c1SwVx5dOtd4G2KQgSOCmKeFQCDzxPfz24Wpr84NSaOco6HJyWnN+M6XA6jmZtTKyjwiC/ees32n01eoM0cBpDBIuREINQqfwW+sOkACpd34CubBqyyEOEiVlDqHW3RV4DIam5eBGi4vyQUCmRyETsMCCH/mgxOWeMPsA7Y6FbynZr1a0wKalN8Thn3aZm41whGTEQ124NKCx78w0G/72W+oitrbu+jb4844a07ypqR9FIVkbp86ljHQ4OByNZryClgK4iHa9b2s7iONlbPB+2u9VuDP67TbXr+HsTE4HjqFl1M+vTZjH1MB/vL6nbsSU/7O2TmDQloMurq9VMef7gqvVajiEeJ0vxtcxLp9VM2jhmW6G9PGNizhVq8x+SenHZracv6fF6+0Q63aEyy92czvCYpvguI9mOn4lk717+A5Q9DtfXsE4C3Ns4ZNtqwt6r+973946z85/PJ+cwVF9O9geTPLr+KiZcXLSIg2u93kJMSyPQrdd/AyTjiY4=
+sidebar_class_name: "delete api-method"
+info_path: docs/api/task-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Delete a reaction"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"delete"}
+  path={"/comments/{commentId}/reactions/{reactionId}"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Takes back a reaction of your own.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"commentId","in":"path","required":true,"schema":{"type":"string"},"description":"ID of the comment"},{"name":"reactionId","in":"path","required":true,"schema":{"type":"string"},"description":"ID of the reaction"}]}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={undefined}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"202":{"description":"Reaction deleted","content":{"text/plain":{"schema":{"type":"string","example":"Reaction deleted"}}}},"400":{"description":"Invalid request payload or parameters, an ID that was not found, or not enough permission","content":{"text/plain":{"schema":{"type":"string","example":"No task list with ID"}}}},"401":{"description":"Invalid or missing authentication token","content":{"text/plain":{"schema":{"type":"string","example":"Access token invalid or expired"}}}},"403":{"description":"The token may only read and this makes a change, or the account is suspended","content":{"text/plain":{"schema":{"type":"string","example":"This token may only read"}}}}}}
+>
+  
+</StatusCodes>
+
+
+      

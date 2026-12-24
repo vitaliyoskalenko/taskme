@@ -1,0 +1,71 @@
+---
+id: delete-comment
+title: "Delete comment"
+description: "For its author, and admins of the list."
+sidebar_label: "Delete comment"
+hide_title: true
+hide_table_of_contents: true
+api: eJylVn9vGzcM/SrE/bPOcBwn64rWGAZkSQZkWNeicdFtbQDLd3ROi066SboknuHvvkfp/KNJM2BoEMBnmUc+Pj6SWhVRXYdi8rEYv6RT1zRsYyiuhkXFofS6jdrZYlL87DzpGEh1sXZ+SMpWpKpG20BuQbFmMjrEUTEsAped13EJl6tizsqzP8FL+Hq1httWedVwZB+SgcUXuC9z4IsKDrTEaxVeGRae/+6056qYRN8xnJc1N6qYrIq4bOXFEL2218X6Id6Lsw2u3nUhwe8PWhd0Nvl+LO5D62zgIB6Px8fy8bmfnhGq2AC0wCudjeJPMPB9PGyNEsSrJ7ENC75XTWv4C+7W+BsWz8fjx5Ev7K0yuiKhgEOkVi2NUxWhEDsOpRCEXGOtIt2pQNZFWrjOVkMxlG9sXXddU8u+0SGI76/M4TdHUYWbVHC607EGgG0iR08nAjwJgb1OKkJ8XSqxoehu+KthnZQlh5B9kd7F5Ps2KWiD8LvHCKeQSX6vUUty1izBOqgWkcdaBxzfMLRPZa3sNSdqRVqqLEF1JFiELrRsq69XyFTifQFMwr8WS/iWMub+uWE02r6uhwUy71j0LYqHTGqH9imy4oph7qxJcdj3RThcbZtvndrX326as/MGlnWMbZgcHkrRGx613h2qVhcPO+6td1VXpnpmH6njNtPgUlLPfbY/E7ZMSJCi72/5no1wkh8wfhoFRotfPkwfRT6xdPL2oidt4V1DZ3zLxkHygBIjKA70DCbfbiuXbTEh0D6qbTEkrOUSHZkF/SahE7q1XbgEU8dcHlH+a2XVNadGhtdHeN6dX04TooVIXmxF89ueQdPKMz7Qnpw/9KLvhZBH67Vxc2WAXvmyhppFe84YNXceZrecvTU7HEjC9C5Gn+wnOxhMJcXRYECXLLN6nyPMidlJGuT6n/TKhH5KNNMPyeDH2Yj+cF2SPRTIAkASf82EyQKzweAphgeDEZ30YRKVScBC+UxUPKNQ4q0kbRlOKULuqjDKvCauds01zM5ComVXJuQbpO/ECbQf9NxwDrifaU/FmQLPYAIp0sXlG3r5YnwkOb2fng7RuWBYGMH8f3FwdHxw/Hw6fjUZj/H/Z09EEApnFdycIgvEnyU4M6NCfO0qVE+Olq7zgc2ij3retHFJ+MlUQepwkp8TStehZJQ6VbIwvIgkZ70ibbhjP6ILqXs//4c0s50xMzEXegI2gMA2rG43lGX/8NMjeN8K5AAXGEElJ5u72oEpHbkRTO9kzGk4zzXAr9gjyIMsM1YIavswyeiAycAtGkk3nOWa+FHGCH4daa7KmxF9wIin4BoWBbEJuep9oG0KggROqiod1cADz7PfDy6Xtjw4dXYBWceD05rLmwkdzSbJrEuJ9VRY5LfowqZ3n49fIQ2cphDRYfanIFSrsIX+MCmAyuUb0aXL2xR5SGNiqRC07rfIGyAktRAvQlRaFBIqJ5KYSBMG5NBfHVbknDEHeGcsdItst1b9RSUntRGP985vNJsWCMkuQXPt9n3lONhvsOHvtegjjba+fJv+CowK6dArakfRWG5qMufzxDoaHY3GcolCK0VMFZl4/c3sLO2N7S3qwaxb7Zbd/7gi9jN/bzkidFo2q349fdzcCAPMJ7vbITZKDYhisFrNVeD33qzXcowm8XLnvJIF6LWay7jGDqt0kGeswIWCBv8D/7N3/WXzW3p8e3wCdH+o7HK3eAs85rW8w72+gnEW997alitLG/fe3He+v7zPzn89n57DUH2+NR9syeT6i5BAVrJIS2G93iLMNy+gW6//BSeTJFk=
+sidebar_class_name: "delete api-method"
+info_path: docs/api/task-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Delete comment"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"delete"}
+  path={"/comments/{commentId}"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+For its author, and admins of the list.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"commentId","in":"path","required":true,"schema":{"type":"string"},"description":"ID of the comment"}]}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={undefined}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"202":{"description":"Comment deleted","content":{"text/plain":{"schema":{"type":"string","example":"Comment deleted"}}}},"400":{"description":"Invalid request payload or parameters, an ID that was not found, or not enough permission","content":{"text/plain":{"schema":{"type":"string","example":"No task list with ID"}}}},"401":{"description":"Invalid or missing authentication token","content":{"text/plain":{"schema":{"type":"string","example":"Access token invalid or expired"}}}},"403":{"description":"The token may only read and this makes a change, or the account is suspended","content":{"text/plain":{"schema":{"type":"string","example":"This token may only read"}}}}}}
+>
+  
+</StatusCodes>
+
+
+      

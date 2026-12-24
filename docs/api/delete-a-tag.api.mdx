@@ -1,0 +1,71 @@
+---
+id: delete-a-tag
+title: "Delete a tag"
+description: "Deletes the tag and takes it off every task and note."
+sidebar_label: "Delete a tag"
+hide_title: true
+hide_table_of_contents: true
+api: eJytVm1v2zYQ/iuEvqw1FL9kXbEaw4AsyYAMy1okLrqtDWBaOkVcKFIlqSSe4f++50j5pW6zD+uCANbL6e6555674yoL8tZn0/fZ5FjM+PImz0ryhVNtUNZk0+yMNAXyItQkYCykKfF7hycqCFtVgu7JLfHI38V3xgYaZnnmqeicCks4X2ULko7cSRdq3N6sEaSVTjZw7Hw0MLhBMAS4KPGx4sithHmeOfrYKUdlNg2uIzguampkNl1lYdnyRz44ZW6z9SHyizPg2+DOOOjjUWu9Sq+/G7Nr31rjybO34/Ex/3zqA5yIMjLAsAprApkQY9NjGLVaMtLVk5jyjB5l02o6cLXGX569GI8/j3hh7qVWpeC0yQfRyqW2shTWiR1nOagWyC/UMogH6Zl1UdnOlDkb8h0Z293WoiXXKO/Z91fi/82mImsFVA8q1ACwTWTydCLAExEYaAcCQHxVSLYRwd7RV8M6KQryPvkSaheTHtuomg3Cb79QXJZG/K6RS2GNXoJ1UB0lXiuPx6xzKYpamluK1LKcZFGA6iBg4Tvfkin/B3VwvC+AifjXbAnfXMbUL3eExtrXc54h845Y16x0yKS2aJksKS7LUzdNsxE3/GgVG20d29Tdb5qwcxoWdQitn45GXOyGhq2zI9mq7LC73jhbdkWsY/IRO2zT9deccuqr/d7fMsBBsr6X+T4Z4Um6+Nm6RoLJ7Jd3s88inxhx8uaiJ6tythFnmEHaQuqAEgKo9eIZTJ5vK5ZsMQ3QNrJtBUplqEAnJiG/juiYZmUqG2Gq0DctFH8pjbwFTpQcXj/Dc3V+PYuIKpY627LWt72CZuVr/PBoTD+q6nsgdnIpbrVdSA300hU1VMyas1rLhXUwu6fkrdnhQBK6dzH8YD6YwWDGKQ4HA3ENPXKeO44wH+acoXXq7/jJVPwUaRY/RIMf50Pxh+2i3KE8YgCc+CUJTBSYDQZPMTwYDMVJHyZSGYXLlM9ZvXPhC3wVJc1DKUZI3eSHidfI1a6p8uTMR1p2ZUK+nvuNnUDzXi00pYD7mfZUnEnwDCaQori4fi2+fzmecE5vZ6c5OhYMMyOY9y+PJsdHxy9m41fT8Rj/f/ZEeKZwXsLNKbJA/HmEM9fSh0tbonr8aGk750lXfdTzpg1LgVe69FyHk3QdUdoOJROxQzkLTRV2Zxc2ijT+gdxQXHDd+7mfi7nptJ6zOdPjMfkZtiZ5v6Es+YefHsHbliF7uMDoKSjaPNQWTKlADWO64vGm4DzVAG+xP5CHMERYHajtYZLBApOGWzSSaijJNfIjtWb8OAUsZHE3FO8w2oW3DbGCSPtU9T7QNgVGAidlGR/VwAPP89+PrpemODq1poKsw9FpTcXdVEzm02jWxcR6Kgzyqzq/6d0X41dIA09jiGAx82MQUUu/hX6YFECl8g3FtU1bFHlwY2KZ9CeaHnkDhEJW7IWJiguCQ6VEIhNxwoAc8VeH1bggzAHaGTPdLNutVX8oSUltxOOcdRvNxsUheIeguXZ7vrTkzTfY7I+K9RFHW1++TX95QoWU7xW1o2jMJzKe82liTYaT4ZgPTGilgKnCE68/gaXjHojjM9PBpFvtVtx/Phb2839vQQJGXDyrfkW9T2fSHOe9eBrEVqkBk1+sVgvp6a3T6zU/RqM4Pl/e8PJzSi54ZGOPlcrzNdZfJaHDf8ni2VV/uHwuPj0tPgG0fyjNcrdwM1ymdZzwrm9gmIS9t6r5mNKGva/2He8v7LPzX89n5zCUn27Mgw0ZXX8RDkiKFnEhrNc7dPG0BXTr9T9v/Rpt
+sidebar_class_name: "delete api-method"
+info_path: docs/api/task-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Delete a tag"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"delete"}
+  path={"/tags/{tagId}"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Deletes the tag and takes it off every task and note.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"tagId","in":"path","required":true,"schema":{"type":"string"},"description":"ID of the tag"}]}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={undefined}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"202":{"description":"Tag deleted","content":{"text/plain":{"schema":{"type":"string","example":"Tag deleted"}}}},"400":{"description":"Invalid request payload or parameters, an ID that was not found, or not enough permission","content":{"text/plain":{"schema":{"type":"string","example":"No task list with ID"}}}},"401":{"description":"Invalid or missing authentication token","content":{"text/plain":{"schema":{"type":"string","example":"Access token invalid or expired"}}}},"403":{"description":"The token may only read and this makes a change, or the account is suspended","content":{"text/plain":{"schema":{"type":"string","example":"This token may only read"}}}}}}
+>
+  
+</StatusCodes>
+
+
+      

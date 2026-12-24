@@ -16,7 +16,7 @@ import Export from "@theme/ApiExplorer/Export";
 
 <span
   className={"theme-doc-version-badge badge badge--secondary"}
-  children={"Version: 1.0.0"}
+  children={"Version: 1.1.0"}
 >
 </span>
 
@@ -30,6 +30,16 @@ import Export from "@theme/ApiExplorer/Export";
 
 
 REST API for managing task lists, tasks, notes, notifications, and global search in a collaborative task management application.
+
+**Token.** Send an API token as `Authorization: Bearer <token>`. You make one in TaskMe under **Developer settings (API)**. A token with only the `read` scope may not make changes. Managing the account, tokens and connected apps is not possible with an API token.
+
+**Dates** are ISO 8601 in UTC, such as `2026-12-24T09:00:00Z`. You send `dateCreated` and `lastModified` yourself.
+
+**Empty fields.** A field without a value is left out of an answer. In a request, `null` is the same as leaving the field out.
+
+**Updates replace the whole item.** Read it, change what you need, set `lastModified` to a later time, and send all of it back. When someone else may change the same item, add the header `X-Sync-Conflict-Check: 1`: the update is then refused with 409 when the stored item has a later `lastModified` than yours. So that it notices every change made after you read the item, send the time just before you read it, not the time of the update.
+
+**Errors** are plain text. An ID that doesn't exist, or that you may not see, is answered with 400.
 
 <div
   style={{"marginBottom":"2rem"}}
@@ -49,7 +59,7 @@ REST API for managing task lists, tasks, notes, notifications, and global search
     >
       
       
-      JWT token obtained from authentication endpoint
+      An API token from Developer settings (API), or the token of an app connected with OAuth
       
       <div>
         <table>
