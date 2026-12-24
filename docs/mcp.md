@@ -237,8 +237,11 @@ For an API token, delete the token in **Developer settings (API) → API tokens*
 
 ## Good to know
 
-- **Dates and times** are kept in UTC. "Due today" means today's date in UTC, which may differ from
-  yours near midnight.
+- **Dates and times** are kept in UTC. For "due today" the app can name your time zone, such as
+  Europe/Kyiv: tell it where you are if it doesn't know. Without it, "today" is today's date in UTC, which
+  may differ from yours near midnight.
+- **Changes at the same time:** when someone changes another part of the same task, list or note while the
+  app does, both changes are normally kept. When both change the same part, the app is told and can ask you.
 - **Lists that need approval:** a task the app completes waits for an admin of the list to approve it,
   as when you complete it yourself.
 - **Shared lists:** the app can do what you can do in the list, no more. Members see its changes as
