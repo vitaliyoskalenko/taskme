@@ -23,6 +23,10 @@ https://mcp.taskme.pro/mcp
 
 You sign in to TaskMe and choose what the app may do. You can disconnect it at any time.
 
+On Linux, TaskMe is a desktop app you can use together with your AI app:
+
+[![Get it from the Snap Store](/img/snap-store-badge.svg)](https://snapcraft.io/taskme)
+
 ## Pick your app {#pick-your-app}
 
 | App | How to connect |

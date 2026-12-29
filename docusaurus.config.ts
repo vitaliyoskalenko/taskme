@@ -123,6 +123,18 @@ const config: Config = {
           ],
         },
         {
+          title: 'Get TaskMe',
+          items: [
+            {
+              html: '<a href="https://snapcraft.io/taskme" target="_blank" rel="noopener noreferrer"><img src="/img/snap-store-badge.svg" alt="Get it from the Snap Store" width="182" height="56" /></a>',
+            },
+            {
+              label: 'All apps',
+              href: 'https://taskme.pro/#download',
+            },
+          ],
+        },
+        {
           title: 'Community',
           items: [
             {

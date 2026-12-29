@@ -22,5 +22,13 @@
   "link.item.label.AI apps (MCP)": {
     "message": "AI-застосунки (MCP)",
     "description": "The label of footer link with label=AI apps (MCP)"
+  },
+  "link.title.Get TaskMe": {
+    "message": "Встановити TaskMe",
+    "description": "The title of the footer links column with title=Get TaskMe"
+  },
+  "link.item.label.All apps": {
+    "message": "Усі застосунки",
+    "description": "The label of footer link with label=All apps"
   }
 }
